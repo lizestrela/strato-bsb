@@ -40,6 +40,10 @@ DISCLAIMER = ("Ferramenta acadêmica de planejamento. Não substitui as autoriza
               "DECEA para lançamento de balões livres não tripulados nem a análise de segurança da missão.")
 
 
+def br(x, d=1):
+    return f"{x:.{d}f}".replace(".", ",")
+
+
 def _ler(p):
     return json.loads((RAIZ / p).read_text())
 
@@ -97,20 +101,20 @@ def gerar():
 <section id="metodo"><div class="kicker">4 · Metodologia</div><h2>Como o StratoBSB funciona</h2>
 <div class="flow"><div><b>1. Dados</b><br>voos GNSS + vento ERA5/GFS</div><div><b>2. Limpeza</b><br>duplicatas, saltos, recorte antes do lançamento e depois do pouso</div><div><b>3. Física do voo</b><br>subida, estouro, descida; RK4</div><div><b>4. Validação</b><br>pouso previsto × observado</div><div><b>5. Monte Carlo</b><br>incerteza do balão e do vento</div><div><b>6. Produtos</b><br>mapas mensais, previsão diária automática</div></div>
 <div class="eq">Horizontal: o balão acompanha o vento · dλ/dt = u / ((R+h) cos φ), dφ/dt = v / (R+h)<br>Subida: taxa constante · Estouro: altitude-alvo · Descida: w(h) = w₀ √(ρ₀/ρ(h)) com ρ da atmosfera padrão<br>Integração Runge-Kutta de 4ª ordem com passo de 10 s; vento interpolado em latitude, longitude e altitude</div>
-<p>Os parâmetros de cada voo real (taxa de subida, altitude de estouro, w₀) são medidos na própria telemetria. Para os mapas do Distrito Espacial usamos um balão educacional típico: subida {b['subida_media']} ± {b['subida_dp']} m/s, estouro {b['estouro_medio']/1000:.0f} ± {b['estouro_dp']/1000:.1f} km, descida w₀ = {b['w0_medio']} ± {b['w0_dp']} m/s, mais ruído de {b['ruido_vento_ms']} m/s no vento. O código tem testes automáticos (vento nulo → pousa no lançamento; vento constante → deslocamento = vento × tempo; convergência do passo; conversões u/v).</p></section>
+<p>Os parâmetros de cada voo real (taxa de subida, altitude de estouro, w₀) são medidos na própria telemetria. Para os mapas do Distrito Espacial usamos um balão educacional típico: subida {b['subida_media']} ± {b['subida_dp']} m/s, estouro {b['estouro_medio']/1000:.0f} ± {br(b['estouro_dp']/1000)} km, descida w₀ = {b['w0_medio']} ± {b['w0_dp']} m/s, mais ruído de {b['ruido_vento_ms']} m/s no vento. O código tem testes automáticos (vento nulo → pousa no lançamento; vento constante → deslocamento = vento × tempo; convergência do passo; conversões u/v).</p></section>
 
 <section id="validacao"><div class="kicker">5 · Resultado 1</div><h2>O simulador acerta o pouso de radiossondas reais</h2>
-<div class="grid"><div class="card"><div class="num">{g['mediana_km']:.1f} <small>km</small></div>erro mediano do pouso previsto ({g['n']} voos)</div>
+<div class="grid"><div class="card"><div class="num">{br(g['mediana_km'])} <small>km</small></div>erro mediano do pouso previsto ({g['n']} voos)</div>
 <div class="card"><div class="num">{val['deriva_observada_mediana_km']:.0f} <small>km</small></div>deriva mediana observada</div>
-<div class="card"><div class="num">{ganho:.0f}%</div>menos erro que a persistência ({pe['mediana_km']:.1f} km)</div>
+<div class="card"><div class="num">{ganho:.0f}%</div>menos erro que a persistência ({br(pe['mediana_km'])} km)</div>
 <div class="card"><div class="num">{mm['mediana_km']:.0f} <small>km</small></div>erro se usarmos o vento médio do mês</div></div>
 <figure><img src="figuras/validacao_mapa.png" alt="Trajetórias observadas e simuladas"><figcaption>Trajetórias reais (cinza) e simuladas (tracejado laranja) de {g['n']} radiossondas lançadas do Aeroporto de Brasília entre {val['periodo'][0][:10]} e {val['periodo'][1][:10]}, com o vento da análise GFS mais próxima (00 ou 12 UTC).</figcaption></figure>
-<figure><img src="figuras/validacao_erros.png" alt="Erro de pouso por método"><figcaption>Comparação de abordagens. Cortar o vento acima de 50 hPa (~20 km) aumenta o erro mediano de {g['mediana_km']:.1f} para {p50['mediana_km']:.1f} km: a estratosfera importa. O vento médio mensal (ERA5, mesmo mês do ano anterior) erra {mm['mediana_km']:.0f} km, pior até que a persistência, porque o regime de ventos da estratosfera muda de um ano para outro.</figcaption></figure>
+<figure><img src="figuras/validacao_erros.png" alt="Erro de pouso por método"><figcaption>Comparação de abordagens. Cortar o vento acima de 50 hPa (~20 km) aumenta o erro mediano de {br(g['mediana_km'])} para {br(p50['mediana_km'])} km: a estratosfera importa. O vento médio mensal (ERA5, mesmo mês do ano anterior) erra {mm['mediana_km']:.0f} km, pior até que a persistência, porque o regime de ventos da estratosfera muda de um ano para outro.</figcaption></figure>
 <table><tr><th>Abordagem</th><th>Erro mediano</th><th>Erro médio</th><th>P90</th></tr>
-<tr><td>Simulador + vento GFS do dia (todos os níveis)</td><td><b>{g['mediana_km']:.1f} km</b></td><td>{g['media_km']:.1f} km</td><td>{g['p90_km']:.1f} km</td></tr>
-<tr><td>Simulador + vento só até 50 hPa</td><td>{p50['mediana_km']:.1f} km</td><td>{p50['media_km']:.1f} km</td><td>{p50['p90_km']:.1f} km</td></tr>
-<tr><td>Persistência (deriva média dos outros voos)</td><td>{pe['mediana_km']:.1f} km</td><td>{pe['media_km']:.1f} km</td><td>{pe['p90_km']:.1f} km</td></tr>
-<tr><td>Simulador + vento médio mensal ERA5</td><td>{mm['mediana_km']:.1f} km</td><td>{mm['media_km']:.1f} km</td><td>{mm['p90_km']:.1f} km</td></tr></table></section>
+<tr><td>Simulador + vento GFS do dia (todos os níveis)</td><td><b>{br(g['mediana_km'])} km</b></td><td>{br(g['media_km'])} km</td><td>{br(g['p90_km'])} km</td></tr>
+<tr><td>Simulador + vento só até 50 hPa</td><td>{br(p50['mediana_km'])} km</td><td>{br(p50['media_km'])} km</td><td>{br(p50['p90_km'])} km</td></tr>
+<tr><td>Persistência (deriva média dos outros voos)</td><td>{br(pe['mediana_km'])} km</td><td>{br(pe['media_km'])} km</td><td>{br(pe['p90_km'])} km</td></tr>
+<tr><td>Simulador + vento médio mensal ERA5</td><td>{br(mm['mediana_km'])} km</td><td>{br(mm['media_km'])} km</td><td>{br(mm['p90_km'])} km</td></tr></table></section>
 
 <section id="mapas"><div class="kicker">6 · Resultado 2</div><h2>Onde um balão da FCTE tende a cair, mês a mês</h2>
 <p>Para cada dia de 2025 simulamos {cli['simulacoes_por_dia']} lançamentos às 12 UTC (9h de Brasília) a partir da UnB/FCTE Gama com o vento ERA5 do dia: {sum(e['n'] for e in cli['vento_diario'].values()):,} trajetórias no total.</p>
@@ -125,7 +129,7 @@ def gerar():
 <iframe src="previsao.html" title="Previsão" style="height:620px"></iframe></section>
 
 <section id="limites"><div class="kicker">8 · Conclusão e limitações</div><h2>O que o projeto mostra e o que ainda falta</h2>
-<ul><li><b>Conclusão:</b> um simulador físico simples, com vento do dia em todos os níveis até a estratosfera, previu o pouso de {g['n']} radiossondas reais com erro mediano de {g['mediana_km']:.1f} km para derivas de ~{val['deriva_observada_mediana_km']:.0f} km. Médias mensais e "regras de dedo" erram 3 a 5 vezes mais.</li>
+<ul><li><b>Conclusão:</b> um simulador físico simples, com vento do dia em todos os níveis até a estratosfera, previu o pouso de {g['n']} radiossondas reais com erro mediano de {br(g['mediana_km'])} km para derivas de ~{val['deriva_observada_mediana_km']:.0f} km. Médias mensais e "regras de dedo" erram 3 a 5 vezes mais.</li>
 <li><b>Validação curta:</b> o arquivo histórico do SondeHub deixou de aceitar acesso público; a API só oferece os voos dos últimos dias. Por isso a validação tem {g['n']} voos (uma semana). O próximo passo é ampliar para anos de voos e treinar a correção do erro por aprendizado de máquina, como proposto.</li>
 <li><b>Simplificações:</b> altitude dos níveis do ERA5 pela atmosfera padrão; terreno com altitude constante (~1.050 m); parâmetros do balão educacional assumidos (a ajustar com os voos do LASE).</li>
 <li><b>Radiossonda × balão do Distrito Espacial:</b> massa, balão e paraquedas diferentes. A validação mostra que a física funciona; os mapas usam os parâmetros do balão educacional.</li>

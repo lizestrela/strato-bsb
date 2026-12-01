@@ -181,7 +181,41 @@ def rodar():
     FIG.mkdir(parents=True, exist_ok=True)
     fig_validacao()
     fig_climatologia()
+    fig_previsao()
     mapa_interativo()
+
+
+
+def fig_previsao():
+    p = RAIZ / "results" / "previsao" / "ultima.json"
+    if not p.exists():
+        return
+    j = json.loads(p.read_text())
+    s = j["sitio"]
+    cores = [AZUL, LARANJA, VERDE]
+    fig, ax = plt.subplots(figsize=(6.4, 6.4))
+    import datetime as _dt
+    for k, prev in enumerate(j["previsoes"]):
+        c = cores[k % 3]
+        t = _dt.datetime.fromisoformat(prev["lancamento_utc"].replace("Z", "")) - _dt.timedelta(hours=3)
+        pts = np.array(prev["pousos_amostra"])
+        x, y = _km(pts[:, 1], pts[:, 0], s["lat"], s["lon"])
+        ax.scatter(x, y, s=5, color=c, alpha=0.35)
+        for nome, ls in (("elipse50", "-"), ("elipse90", "--")):
+            e = np.array(prev[nome])
+            ex, ey = _km(e[:, 1], e[:, 0], s["lat"], s["lon"])
+            ax.plot(ex, ey, color=c, ls=ls, lw=1.6)
+        ax.plot([], [], color=c, lw=2, label=f"{t:%d/%m} 9h: ~{prev['distancia_mediana_km']:.0f} km")
+    ax.scatter([0], [0], marker="*", s=160, color="k", zorder=5, label="UnB/FCTE Gama")
+    ax.set_aspect("equal")
+    ax.grid(alpha=0.25)
+    ax.set_xlabel("leste (km)")
+    ax.set_ylabel("norte (km)")
+    ger = _dt.datetime.fromisoformat(j["gerado_em_utc"]).strftime("%d/%m/%Y")
+    ax.set_title(f"Previsão para os próximos lançamentos (GFS de {ger})\nlinha cheia: 50% dos pousos · tracejada: 90%")
+    ax.legend(frameon=False, fontsize=9, loc="best")
+    fig.savefig(FIG / "previsao.png")
+    plt.close(fig)
 
 
 if __name__ == "__main__":
