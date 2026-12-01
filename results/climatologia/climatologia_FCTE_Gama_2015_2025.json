@@ -1,0 +1,332 @@
+{
+  "sitio": {
+    "lat": -15.989,
+    "lon": -48.044,
+    "h0": 1100.0,
+    "nome": "UnB/FCTE Gama"
+  },
+  "balao": {
+    "subida_media": 5.0,
+    "subida_dp": 0.7,
+    "estouro_medio": 28000.0,
+    "estouro_dp": 2500.0,
+    "w0_medio": 5.5,
+    "w0_dp": 0.8,
+    "ruido_vento_ms": 1.0,
+    "h_solo": 1050.0
+  },
+  "anos": [
+    2015,
+    2025
+  ],
+  "dias": 2215,
+  "simulacoes_por_dia": 20,
+  "um_dia_a_cada": 2,
+  "passo_s": 20.0,
+  "n_pousos": 44300,
+  "vento_diario": {
+    "jan": {
+      "n": 4120,
+      "distancia_mediana_km": 67.0,
+      "distancia_p90_km": 111.6,
+      "pct_ate_30km": 15.9,
+      "pct_ate_60km": 42.7,
+      "direcao_media_graus": 286.0,
+      "deslocamento_medio_km": 61.5,
+      "raio_dispersao_r90_km": 66.6,
+      "prob_setor_pct": {
+        "N": 3.1,
+        "NE": 1.8,
+        "L": 1.4,
+        "SE": 1.3,
+        "S": 1.6,
+        "SO": 4.2,
+        "O": 57.2,
+        "NO": 29.5
+      }
+    },
+    "fev": {
+      "n": 3460,
+      "distancia_mediana_km": 60.8,
+      "distancia_p90_km": 109.8,
+      "pct_ate_30km": 16.3,
+      "pct_ate_60km": 49.4,
+      "direcao_media_graus": 287.0,
+      "deslocamento_medio_km": 58.1,
+      "raio_dispersao_r90_km": 66.5,
+      "prob_setor_pct": {
+        "N": 3.9,
+        "NE": 2.1,
+        "L": 1.4,
+        "SE": 1.1,
+        "S": 1.5,
+        "SO": 4.9,
+        "O": 52.0,
+        "NO": 33.2
+      }
+    },
+    "mar": {
+      "n": 3660,
+      "distancia_mediana_km": 46.4,
+      "distancia_p90_km": 91.7,
+      "pct_ate_30km": 27.2,
+      "pct_ate_60km": 66.7,
+      "direcao_media_graus": 284.0,
+      "deslocamento_medio_km": 42.8,
+      "raio_dispersao_r90_km": 62.9,
+      "prob_setor_pct": {
+        "N": 6.1,
+        "NE": 2.0,
+        "L": 2.2,
+        "SE": 3.1,
+        "S": 2.3,
+        "SO": 5.6,
+        "O": 53.1,
+        "NO": 25.5
+      }
+    },
+    "abr": {
+      "n": 3600,
+      "distancia_mediana_km": 33.1,
+      "distancia_p90_km": 64.6,
+      "pct_ate_30km": 43.5,
+      "pct_ate_60km": 86.7,
+      "direcao_media_graus": 300.0,
+      "deslocamento_medio_km": 15.9,
+      "raio_dispersao_r90_km": 59.0,
+      "prob_setor_pct": {
+        "N": 9.3,
+        "NE": 9.0,
+        "L": 12.9,
+        "SE": 7.6,
+        "S": 3.9,
+        "SO": 6.9,
+        "O": 28.8,
+        "NO": 21.6
+      }
+    },
+    "mai": {
+      "n": 3780,
+      "distancia_mediana_km": 49.6,
+      "distancia_p90_km": 92.0,
+      "pct_ate_30km": 23.1,
+      "pct_ate_60km": 62.7,
+      "direcao_media_graus": 87.0,
+      "deslocamento_medio_km": 38.6,
+      "raio_dispersao_r90_km": 71.9,
+      "prob_setor_pct": {
+        "N": 7.5,
+        "NE": 16.6,
+        "L": 47.8,
+        "SE": 12.4,
+        "S": 1.3,
+        "SO": 2.3,
+        "O": 6.6,
+        "NO": 5.5
+      }
+    },
+    "jun": {
+      "n": 3600,
+      "distancia_mediana_km": 45.0,
+      "distancia_p90_km": 89.2,
+      "pct_ate_30km": 29.4,
+      "pct_ate_60km": 67.6,
+      "direcao_media_graus": 91.0,
+      "deslocamento_medio_km": 34.4,
+      "raio_dispersao_r90_km": 70.3,
+      "prob_setor_pct": {
+        "N": 8.6,
+        "NE": 12.7,
+        "L": 42.9,
+        "SE": 17.7,
+        "S": 3.6,
+        "SO": 2.9,
+        "O": 5.5,
+        "NO": 6.2
+      }
+    },
+    "jul": {
+      "n": 3660,
+      "distancia_mediana_km": 44.8,
+      "distancia_p90_km": 89.0,
+      "pct_ate_30km": 26.2,
+      "pct_ate_60km": 68.3,
+      "direcao_media_graus": 84.0,
+      "deslocamento_medio_km": 36.0,
+      "raio_dispersao_r90_km": 66.8,
+      "prob_setor_pct": {
+        "N": 9.2,
+        "NE": 20.4,
+        "L": 41.0,
+        "SE": 15.3,
+        "S": 2.8,
+        "SO": 3.6,
+        "O": 3.2,
+        "NO": 4.6
+      }
+    },
+    "ago": {
+      "n": 3780,
+      "distancia_mediana_km": 44.3,
+      "distancia_p90_km": 86.6,
+      "pct_ate_30km": 27.8,
+      "pct_ate_60km": 71.1,
+      "direcao_media_graus": 90.0,
+      "deslocamento_medio_km": 35.8,
+      "raio_dispersao_r90_km": 67.5,
+      "prob_setor_pct": {
+        "N": 7.5,
+        "NE": 12.8,
+        "L": 48.7,
+        "SE": 16.5,
+        "S": 3.3,
+        "SO": 2.2,
+        "O": 2.6,
+        "NO": 6.3
+      }
+    },
+    "set": {
+      "n": 3600,
+      "distancia_mediana_km": 34.6,
+      "distancia_p90_km": 66.2,
+      "pct_ate_30km": 41.1,
+      "pct_ate_60km": 85.4,
+      "direcao_media_graus": 45.0,
+      "deslocamento_medio_km": 11.1,
+      "raio_dispersao_r90_km": 64.0,
+      "prob_setor_pct": {
+        "N": 12.2,
+        "NE": 12.8,
+        "L": 24.8,
+        "SE": 10.4,
+        "S": 3.3,
+        "SO": 4.8,
+        "O": 13.2,
+        "NO": 18.4
+      }
+    },
+    "out": {
+      "n": 3660,
+      "distancia_mediana_km": 29.7,
+      "distancia_p90_km": 59.6,
+      "pct_ate_30km": 50.6,
+      "pct_ate_60km": 90.4,
+      "direcao_media_graus": 351.0,
+      "deslocamento_medio_km": 10.3,
+      "raio_dispersao_r90_km": 57.9,
+      "prob_setor_pct": {
+        "N": 13.1,
+        "NE": 17.7,
+        "L": 14.2,
+        "SE": 4.9,
+        "S": 3.8,
+        "SO": 4.9,
+        "O": 20.2,
+        "NO": 21.1
+      }
+    },
+    "nov": {
+      "n": 3600,
+      "distancia_mediana_km": 32.8,
+      "distancia_p90_km": 65.4,
+      "pct_ate_30km": 44.3,
+      "pct_ate_60km": 86.7,
+      "direcao_media_graus": 330.0,
+      "deslocamento_medio_km": 14.2,
+      "raio_dispersao_r90_km": 61.6,
+      "prob_setor_pct": {
+        "N": 14.7,
+        "NE": 12.6,
+        "L": 15.8,
+        "SE": 5.6,
+        "S": 1.7,
+        "SO": 3.0,
+        "O": 22.6,
+        "NO": 24.1
+      }
+    },
+    "dez": {
+      "n": 3780,
+      "distancia_mediana_km": 46.3,
+      "distancia_p90_km": 86.5,
+      "pct_ate_30km": 26.7,
+      "pct_ate_60km": 67.1,
+      "direcao_media_graus": 295.0,
+      "deslocamento_medio_km": 42.0,
+      "raio_dispersao_r90_km": 62.0,
+      "prob_setor_pct": {
+        "N": 8.1,
+        "NE": 3.1,
+        "L": 3.2,
+        "SE": 1.9,
+        "S": 2.2,
+        "SO": 4.7,
+        "O": 36.7,
+        "NO": 40.2
+      }
+    }
+  },
+  "variabilidade_interanual_dist_mediana_km": {
+    "jan": {
+      "min": 37.7,
+      "max": 88.6,
+      "std": 18.9
+    },
+    "fev": {
+      "min": 40.1,
+      "max": 82.6,
+      "std": 13.6
+    },
+    "mar": {
+      "min": 30.6,
+      "max": 79.9,
+      "std": 16.1
+    },
+    "abr": {
+      "min": 21.5,
+      "max": 45.2,
+      "std": 8.0
+    },
+    "mai": {
+      "min": 39.1,
+      "max": 69.8,
+      "std": 10.8
+    },
+    "jun": {
+      "min": 32.5,
+      "max": 72.1,
+      "std": 13.2
+    },
+    "jul": {
+      "min": 31.6,
+      "max": 69.8,
+      "std": 10.9
+    },
+    "ago": {
+      "min": 26.9,
+      "max": 58.0,
+      "std": 10.1
+    },
+    "set": {
+      "min": 27.9,
+      "max": 48.6,
+      "std": 7.1
+    },
+    "out": {
+      "min": 21.3,
+      "max": 44.2,
+      "std": 7.0
+    },
+    "nov": {
+      "min": 25.4,
+      "max": 57.5,
+      "std": 9.3
+    },
+    "dez": {
+      "min": 29.7,
+      "max": 69.6,
+      "std": 12.5
+    }
+  },
+  "correlacao_anomalia_leste_qbo30": 0.38
+}

@@ -1,0 +1,284 @@
+{
+  "fonte": "gfs",
+  "n_treino": 19829,
+  "n_teste": 17843,
+  "sondagens_treino": 379,
+  "sondagens_teste": 323,
+  "blocos_treino": [
+    20251,
+    20254
+  ],
+  "blocos_validacao_cv": [
+    20252,
+    20253,
+    20254
+  ],
+  "ano_inicio_teste": 2026,
+  "features": [
+    "lnp",
+    "u_m",
+    "v_m",
+    "vel_m",
+    "dudlnp",
+    "dvdlnp",
+    "u_acima",
+    "v_acima",
+    "u_abaixo",
+    "v_abaixo",
+    "mes_sin",
+    "mes_cos"
+  ],
+  "modelos": {
+    "Sem correção": {
+      "rmse_vetorial_ms": 5.756,
+      "mae_u_ms": 3.034,
+      "mae_v_ms": 3.25,
+      "r2_residuo_u": -0.01,
+      "r2_residuo_v": -0.001
+    },
+    "Viés por camada": {
+      "rmse_vetorial_ms": 5.723,
+      "mae_u_ms": 3.011,
+      "mae_v_ms": 3.241,
+      "r2_residuo_u": 0.009,
+      "r2_residuo_v": 0.005
+    },
+    "Ridge": {
+      "rmse_vetorial_ms": 5.651,
+      "mae_u_ms": 2.992,
+      "mae_v_ms": 3.188,
+      "r2_residuo_u": 0.018,
+      "r2_residuo_v": 0.042,
+      "tempo_s": 3.2
+    },
+    "RandomForest": {
+      "rmse_vetorial_ms": 5.642,
+      "mae_u_ms": 2.991,
+      "mae_v_ms": 3.187,
+      "r2_residuo_u": 0.015,
+      "r2_residuo_v": 0.051,
+      "tempo_s": 171.2
+    },
+    "GradientBoosting": {
+      "rmse_vetorial_ms": 5.678,
+      "mae_u_ms": 3.015,
+      "mae_v_ms": 3.202,
+      "r2_residuo_u": -0.0,
+      "r2_residuo_v": 0.041,
+      "tempo_s": 267.2
+    },
+    "MLP": {
+      "rmse_vetorial_ms": 5.857,
+      "mae_u_ms": 3.097,
+      "mae_v_ms": 3.332,
+      "r2_residuo_u": -0.051,
+      "r2_residuo_v": -0.032,
+      "tempo_s": 33.2
+    }
+  },
+  "hiperparametros": {
+    "Ridge": {
+      "grade": {
+        "ridge__alpha": [
+          0.1,
+          10.0,
+          1000.0
+        ]
+      },
+      "ru": {
+        "melhores": {
+          "ridge__alpha": 1000.0
+        },
+        "rmse_cv_ms": 3.852
+      },
+      "rv": {
+        "melhores": {
+          "ridge__alpha": 1000.0
+        },
+        "rmse_cv_ms": 4.125
+      }
+    },
+    "RandomForest": {
+      "grade": {
+        "max_depth": [
+          8,
+          14
+        ],
+        "min_samples_leaf": [
+          20,
+          80
+        ]
+      },
+      "ru": {
+        "melhores": {
+          "max_depth": 14,
+          "min_samples_leaf": 80
+        },
+        "rmse_cv_ms": 3.841
+      },
+      "rv": {
+        "melhores": {
+          "max_depth": 14,
+          "min_samples_leaf": 80
+        },
+        "rmse_cv_ms": 4.167
+      }
+    },
+    "GradientBoosting": {
+      "grade": {
+        "learning_rate": [
+          0.05,
+          0.1
+        ],
+        "max_depth": [
+          4,
+          8
+        ],
+        "max_iter": [
+          300
+        ]
+      },
+      "ru": {
+        "melhores": {
+          "learning_rate": 0.05,
+          "max_depth": 4,
+          "max_iter": 300
+        },
+        "rmse_cv_ms": 3.936
+      },
+      "rv": {
+        "melhores": {
+          "learning_rate": 0.05,
+          "max_depth": 4,
+          "max_iter": 300
+        },
+        "rmse_cv_ms": 4.287
+      }
+    },
+    "MLP": {
+      "grade": {
+        "mlpregressor__alpha": [
+          0.0001,
+          0.01
+        ],
+        "mlpregressor__learning_rate_init": [
+          0.001
+        ]
+      },
+      "ru": {
+        "melhores": {
+          "mlpregressor__alpha": 0.0001,
+          "mlpregressor__learning_rate_init": 0.001
+        },
+        "rmse_cv_ms": 4.645
+      },
+      "rv": {
+        "melhores": {
+          "mlpregressor__alpha": 0.01,
+          "mlpregressor__learning_rate_init": 0.001
+        },
+        "rmse_cv_ms": 6.601
+      }
+    }
+  },
+  "modelo_escolhido_pela_cv": "Ridge",
+  "incerteza_quantilica": {
+    "u": {
+      "cobertura_intervalo_80": 0.698,
+      "largura_media_ms": 7.73
+    },
+    "v": {
+      "cobertura_intervalo_80": 0.733,
+      "largura_media_ms": 8.89
+    }
+  },
+  "importancia_permutacao_u": {
+    "u_m": 0.391,
+    "u_abaixo": 0.185,
+    "u_acima": 0.124,
+    "v_acima": 0.033,
+    "vel_m": 0.007,
+    "dudlnp": 0.006,
+    "v_m": 0.006,
+    "dvdlnp": 0.003,
+    "v_abaixo": 0.001,
+    "mes_sin": -0.0,
+    "lnp": -0.001,
+    "mes_cos": -0.002
+  },
+  "rmse_por_camada_teste": {
+    "0-3 km": {
+      "n": 1113,
+      "cru": 4.37,
+      "vies": 4.35,
+      "Ridge": 4.28
+    },
+    "3-6 km": {
+      "n": 2242,
+      "cru": 4.63,
+      "vies": 4.61,
+      "Ridge": 4.45
+    },
+    "6-9 km": {
+      "n": 1831,
+      "cru": 4.61,
+      "vies": 4.61,
+      "Ridge": 4.53
+    },
+    "9-12 km": {
+      "n": 1830,
+      "cru": 6.2,
+      "vies": 6.15,
+      "Ridge": 6.01
+    },
+    "12-15 km": {
+      "n": 1826,
+      "cru": 7.36,
+      "vies": 7.25,
+      "Ridge": 7.19
+    },
+    "15-18 km": {
+      "n": 2711,
+      "cru": 6.8,
+      "vies": 6.77,
+      "Ridge": 6.69
+    },
+    "18-21 km": {
+      "n": 3191,
+      "cru": 5.54,
+      "vies": 5.55,
+      "Ridge": 5.45
+    },
+    "21-24 km": {
+      "n": 2050,
+      "cru": 5.12,
+      "vies": 5.08,
+      "Ridge": 5.09
+    },
+    "24-27 km": {
+      "n": 1026,
+      "cru": 5.92,
+      "vies": 5.88,
+      "Ridge": 6.0
+    }
+  },
+  "erro_deriva_subida_teste": {
+    "cru": {
+      "mediana_km": 5.1,
+      "media_km": 5.73,
+      "p90_km": 10.01
+    },
+    "vies": {
+      "mediana_km": 4.6,
+      "media_km": 5.49,
+      "p90_km": 9.42
+    },
+    "Ridge": {
+      "mediana_km": 4.94,
+      "media_km": 5.6,
+      "p90_km": 9.54
+    },
+    "deriva_subida_obs_mediana_km": 33.6,
+    "sondagens": 321
+  }
+}

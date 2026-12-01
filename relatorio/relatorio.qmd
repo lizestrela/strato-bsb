@@ -1,0 +1,365 @@
+---
+title: "Relatório técnico"
+subtitle: "StratoBSB — previsão probabilística de trajetória e zona de pouso de balões estratosféricos"
+author: "Liz Stella Cunha Bernardes Monteiro"
+date: "2026-12-01"
+date-format: long
+number-sections: true
+---
+
+::: {.callout-tip}
+## Resumo
+O StratoBSB prevê onde cai um balão estratosférico lançado no Distrito Federal e com que incerteza.
+Um simulador físico (RK4, vento do GFS/ERA5) foi validado em **105 voos reais** de radiossonda
+de 12 sítios da América do Sul (SondeHub): erro mediano de **9,3 km**
+para derivas de 63 km (66% menor que a persistência). Com previsão de 1 a 5 dias
+o erro sobe de 8,0 para 18,1 km, e o ruído
+de vento do Monte Carlo foi calibrado para cada antecedência. Um modelo de aprendizado de máquina treinado com
+**9.313 radiossondagens oficiais de Brasília (IGRA)** corrige o vento do modelo; o ganho é pequeno, o que mostra que o erro
+restante é aleatório e deve ser tratado como incerteza. A climatologia de 2015–2025 e uma camada SIG em hexágonos H3
+(ESA WorldCover, Copernicus DEM, população Kontur e aeródromos) indicam os meses mais seguros para lançar (jan, fev, ago).
+:::
+
+# Introdução e importância
+
+O [Distrito Espacial](https://www.unb.br) (LASE/UnB em parceria com a AEB) lança balões estratosféricos com cargas
+educacionais e científicas a partir do DF. O balão sobe a ~5 m/s, estoura entre 25 e 32 km e desce de paraquedas;
+nesse tempo (2–3 h) o vento o leva por dezenas de quilômetros. **O ponto de pouso decide a segurança** (área urbana,
+rodovias, o Aeroporto de Brasília e dezenas de pistas de pouso na região) **e a chance de recuperar a carga**.
+Os preditores públicos dão uma única trajetória, sem incerteza, e não foram validados com dados brasileiros.
+
+**Problema.** Prever, com dias de antecedência, a região onde o balão cai e a probabilidade associada.
+**Tarefa.** (i) simular a trajetória com o vento de modelos numéricos; (ii) medir o erro com voos reais;
+(iii) calibrar a incerteza; (iv) corrigir o vento com aprendizado de máquina; (v) transformar a nuvem de pousos em risco
+e janela de lançamento. **Objetivo específico.** Uma previsão diária, aberta e reproduzível para lançamentos da UnB/FCTE
+Gama, com regiões de 50% e 90% que acertam na proporção anunciada.
+
+**ODS.** *ODS 9 (Indústria, inovação e infraestrutura)*: plataformas de quase-espaço baratas para testar cargas e
+subsistemas de satélite. *ODS 4 (Educação de qualidade)*: lançamentos educacionais mais seguros com escolas do DF.
+*ODS 11 (Cidades sustentáveis)*: reduzir o risco de queda em áreas habitadas e perto de aeródromos.
+*ODS 13 (Ação climática)*: radiossondagens alimentam previsão do tempo e reanálises; recuperar sondas reduz lixo eletrônico.
+
+# Revisão da literatura
+
+O planejamento de missões com balões meteorológicos combina um modelo de voo (subida a taxa quase constante, estouro,
+descida com velocidade que depende da densidade do ar) com perfis de vento de previsão. @sobester2013 descrevem esse
+planejamento e @sobester2014 propõem o modelo Monte Carlo do ASTRA, que trata a altitude de estouro e o vento como
+incertos e produz uma nuvem de pontos de pouso em vez de um ponto. O StratoBSB segue a mesma ideia e acrescenta o
+que faltava: **medir a cobertura real** dessa nuvem em voos observados, como pede a literatura de previsão
+probabilística [@gneiting2007].
+
+A deriva de radiossondas é bem documentada. @seidel2011 estimaram, a partir de dados globais, que a deriva horizontal
+na subida chega a dezenas de quilômetros e varia com a latitude e a estação; @voggenberger2024 reconstruíram
+posições de radiossondas a partir do vento medido, mostrando que ignorar a deriva gera erros sistemáticos. Esses
+trabalhos inspiraram o uso do arquivo IGRA [@durre2018] como fonte de milhares de perfis de vento observados.
+
+A qualidade do vento do modelo é o limite do método. @dharmalingam2019 avaliaram previsões de trajetória de balões na
+baixa estratosfera e encontraram erros que crescem rapidamente com a antecedência; @cadiou2026 mostraram, com os balões
+do Stratéole 2, erros persistentes nos ventos do ERA5 [@hersbach2020] nos trópicos. A correção estatística da saída de
+modelos numéricos (*Model Output Statistics*) é clássica em meteorologia [@glahn1972] e é a forma de aprendizado de
+máquina usada aqui. A lógica de "ambiente atmosférico + Monte Carlo" também está no RocketPy [@ceotto2021], que
+inspirou o projeto.
+
+**Lacuna.** Não há validação aberta e em larga escala de preditores de pouso com voos brasileiros, nem uma
+ferramenta que una incerteza calibrada, correção do vento com radiossondas locais e uma camada SIG de risco.
+
+# Metodologia
+
+```{mermaid}
+flowchart LR
+  A[SondeHub<br>telemetria GNSS] --> D[ETL e limpeza<br>voos.py]
+  B[IGRA<br>9 mil sondagens] --> E[Base de vento<br>observado × modelo]
+  C[GFS / ERA5<br>Zarr, GRIB2] --> F[Campo de vento<br>CampoVento]
+  D --> G[Simulador RK4<br>+ Monte Carlo]
+  F --> G
+  E --> H[ML: correção<br>do vento MOS]
+  G --> I[Validação<br>e calibração]
+  G --> J[Climatologia<br>2015–2025]
+  J --> K[SIG H3: risco<br>e recuperação]
+  G --> L[Previsão diária<br>GitHub Actions]
+```
+
+## Descrição dos dados
+
+| Fonte | O que é | Formato e acesso | Período | Uso no projeto |
+|---|---|---|---|---|
+| SondeHub [@sondehub] | telemetria GNSS de radiossondas (posição, altitude a cada 1 s) | JSON via API | 22/11–01/12/2026 (287 voos; 19 de Brasília com pouso confiável) | validação do simulador; vento medido pela sonda |
+| IGRA v2 [@igra; @durre2018] | perfis oficiais de vento, pressão, altura e temperatura da estação 83378 (Brasília) | texto de largura fixa (NOAA/NCEI) | 2013–2026, 9.313 sondagens | alvo do ML; erro do vento por camada |
+| ERA5 [@hersbach2020] | reanálise horária 0,25°, 37 níveis de pressão | **Zarr** ARCO na nuvem do Google [@arcoera5], leitura de *chunks* | 2015–2026, 12 UTC | climatologia; ML |
+| GFS [@gfs] | análise e previsões 0,25° (NOAA) | **GRIB2** na AWS, só os bytes necessários (`.idx` + *range*) | análise nov–dez/2026; previsões 24–120 h; 48 h de 2025–2026 | validação, previsão diária, ML |
+| ESA WorldCover [@zanaga2022] | cobertura do solo 10 m (Sentinel-1/2) | **COG** na AWS, leitura por janela e *overview* | 2021 | exposição e recuperação |
+| Copernicus DEM GLO-30 [@copdem] | modelo digital de superfície 30 m | **COG** na AWS | — | declividade |
+| Kontur Population [@kontur2023] | população em hexágonos H3 (400 m) | GeoPackage | 2023 | exposição |
+| OurAirports [@ourairports] | aeródromos | CSV | 2026 | raio de 5 km em UTM |
+| NOAA CPC [@qbo] | índice da Oscilação Quase-Bienal (30 hPa) | texto | 1979–2026 | série temporal |
+
+Tudo é público. Nenhuma chave de API é necessária; o código não guarda credenciais. Os resultados derivados
+(GeoParquet dos hexágonos, tabelas de validação, métricas) estão no repositório em `results/`.
+
+## Processo de ETL e engenharia de dados
+
+*Coleta.* Cada fonte tem uma função de download idempotente em `dados.py`/`igra.py`/`risco.py` (não baixa de novo o que
+já existe — cache de intermediários, como ensinado na aula do pipeline geoespacial). Do ERA5 lê-se só o *chunk* do horário;
+do GFS, só as mensagens GRIB de u, v e altura geopotencial; dos COG, só a janela da área de estudo em resolução reduzida.
+
+*Limpeza da telemetria (SondeHub).* Remoção de quadros duplicados (vários receptores), de quadros com menos de 4
+satélites e de saltos fisicamente impossíveis (> 150 m/s na horizontal ou > 60 m/s na vertical); recorte do período em
+solo antes do lançamento e depois do pouso. Na validação nacional entram só voos recebidos **desde o lançamento**
+(altitude inicial a menos de 600 m do terreno do GFS), com estouro acima de 15 km e descida acompanhada até menos de 8 km.
+
+*Engenharia de variáveis.* Taxa de subida (regressão linear da altitude), altitude de estouro, velocidade de descida
+ao nível do mar w₀ (regressões por faixa de 1 km corrigidas pela densidade), vento medido pela sonda (derivada da posição
+GNSS em janelas de 60 s, uma amostra a cada 250 m). No IGRA, altura de todos os níveis por interpolação em ln p entre os
+níveis padrão e conversão de direção/velocidade para u e v; controle de qualidade descarta resíduos > 30 m/s.
+
+## Modelo físico e Monte Carlo
+
+Subida a taxa constante até a altitude de estouro; descida com $w(h) = w_0\sqrt{\rho_0/\rho(h)}$ (atmosfera padrão);
+deslocamento horizontal $\dot\lambda = u/[(R+h)\cos\varphi]$, $\dot\varphi = v/(R+h)$, com o vento interpolado
+(bilinear na horizontal, linear na altura geopotencial) e integração Runge-Kutta de 4ª ordem com passo de 10 s.
+O Monte Carlo sorteia taxa de subida, altitude de estouro e w₀ e soma a cada trajetória uma perturbação constante de vento
+com desvio-padrão σ. **σ não é chutado: é calibrado** para que 50% e 90% dos pousos reais caiam dentro das regiões
+de 50% e 90%.
+
+## Modelo de aprendizado de máquina: correção do vento (MOS)
+
+*Por que ML.* O simulador herda o erro do vento do modelo, que tem uma parte sistemática (viés por altitude, por estação,
+ligada ao cisalhamento) que um modelo estatístico pode aprender a partir de observações — a abordagem *MOS* [@glahn1972].
+É um problema de **regressão tabular** com dezenas de milhares de amostras e ~12 variáveis: modelos de árvores e lineares
+são adequados; deep learning não se justifica (pouca estrutura espacial, poucos dados por variável), por isso entra só
+uma MLP pequena como comparação.
+
+*Alvo.* Resíduo *r* = vento observado pela radiossonda − vento do modelo, componentes u e v, em cada nível da sondagem.
+*Variáveis.* ln p; u, v e velocidade do modelo no nível; u e v do modelo um "degrau" acima e abaixo (contexto vertical);
+cisalhamento ∂u/∂ln p e ∂v/∂ln p; mês em seno/cosseno.
+*Fontes.* (a) **GFS com 48 h de antecedência** — o caso operacional (379 sondagens de treino em 2025,
+323 de teste em 2026); (b) **ERA5** — o caso da climatologia (3.684 sondagens de treino
+2015–2024, 683 de teste 2025–2026).
+*Baselines.* (0) modelo sem correção; (1) viés médio por faixa de pressão.
+*Modelos.* Ridge (com padronização), Random Forest, Gradient Boosting (HistGradientBoosting) e MLP (64-32, ReLU, Adam,
+*early stopping*), todos do scikit-learn, um regressor por componente.
+
+## Treinamento e hiperparâmetros
+
+Divisão **temporal** (nada do futuro no treino). Os hiperparâmetros foram escolhidos por busca em grade com validação
+cruzada temporal; depois o modelo foi **re-treinado com todo o treino** e avaliado **uma única vez** no teste
+(protocolo das aulas de ML). A escolha do modelo final usa o RMSE da validação cruzada, não o do teste.
+
+**GFS 48 h:**
+
+| Modelo | Grade de busca | Melhor (componente u) | RMSE CV u / v (m/s) |
+|---|---|---|---|
+| Ridge | `alpha` ∈ [0.1, 10.0, 1000.0] | alpha=1000.0 | 3,85 / 4,12 |
+| RandomForest | `max_depth` ∈ [8, 14]; `min_samples_leaf` ∈ [20, 80] | max_depth=14, min_samples_leaf=80 | 3,84 / 4,17 |
+| GradientBoosting | `learning_rate` ∈ [0.05, 0.1]; `max_depth` ∈ [4, 8]; `max_iter` ∈ [300] | learning_rate=0.05, max_depth=4, max_iter=300 | 3,94 / 4,29 |
+| MLP | `alpha` ∈ [0.0001, 0.01]; `learning_rate_init` ∈ [0.001] | alpha=0.0001, learning_rate_init=0.001 | 4,64 / 6,60 |
+
+**ERA5:**
+
+| Modelo | Grade de busca | Melhor (componente u) | RMSE CV u / v (m/s) |
+|---|---|---|---|
+| Ridge | `alpha` ∈ [0.1, 10.0, 1000.0] | alpha=10.0 | 2,60 / 2,88 |
+| RandomForest | `max_depth` ∈ [8, 14]; `min_samples_leaf` ∈ [20, 80] | max_depth=14, min_samples_leaf=20 | 2,56 / 2,84 |
+| GradientBoosting | `learning_rate` ∈ [0.05, 0.1]; `max_depth` ∈ [4, 8]; `max_iter` ∈ [300] | learning_rate=0.1, max_depth=8, max_iter=300 | 2,56 / 2,84 |
+| MLP | `alpha` ∈ [0.0001, 0.01]; `learning_rate_init` ∈ [0.001] | alpha=0.0001, learning_rate_init=0.001 | 2,56 / 2,85 |
+
+## Validação cruzada
+
+Validação cruzada **temporal em blocos**, do tipo *forward chaining*: em cada dobra treina-se com os blocos anteriores e
+valida-se no bloco seguinte (trimestres de 2025 para o GFS; os quatro últimos anos do treino para o ERA5). Embaralhar
+níveis de uma mesma sondagem entre treino e validação vazaria informação, porque níveis vizinhos são correlacionados;
+por isso os blocos são de tempo inteiro. Na validação do simulador não há ajuste de parâmetros ao alvo: cada voo é
+simulado com os próprios parâmetros medidos (taxa de subida, estouro, w₀), e a única grandeza calibrada (σ) é reportada
+por região e por antecedência.
+
+## Métricas de avaliação
+
+Para trajetórias: **erro do ponto de pouso** (distância geodésica WGS84, km) e **erro relativo** (erro / deriva).
+Para a incerteza: **cobertura** (fração de pousos reais dentro das regiões de 50% e 90%, medida pela distância de
+Mahalanobis à nuvem Monte Carlo). Para o ML: **RMSE vetorial** do vento (m/s), MAE por componente, R² do resíduo e o erro da
+deriva na subida (km) obtido integrando o vento corrigido. Comparação sempre contra baselines.
+
+# Resultados
+
+## Validação do simulador em Brasília
+
+| Método | Erro mediano (km) | Erro médio (km) | P90 (km) |
+|---|---|---|---|
+| **Simulador, vento GFS completo** | **6,2** | 7,2 | 10,9 |
+| Simulador, vento só até 50 hPa | 9,4 | 10,1 | 16,3 |
+| Persistência (deriva média dos outros voos) | 18,3 | 16,8 | 22,5 |
+| Simulador, vento médio mensal ERA5 | 32,4 | 31,3 | 46,1 |
+
+Deriva observada mediana: 19,1 km.
+
+![19 radiossondas de Brasília: trajetória observada (cinza) e simulada (laranja)](figuras/validacao_mapa.png){width=75%}
+
+![Erro de pouso por método](figuras/validacao_erros.png)
+
+O simulador com o vento GFS completo erra 6,2 km (mediana), 66% menos que a persistência.
+Cortar o vento em 50 hPa piora o resultado — a estratosfera importa — e usar o vento **médio do mês** em vez do vento do dia
+multiplica o erro por cinco: a pergunta do professor Emanuel (vento diário × mensal) tem resposta quantitativa.
+
+## Validação em escala nacional
+
+| Região | Voos | Deriva mediana (km) | Erro mediano (km) | Erro P90 (km) |
+|---|---|---|---|---|
+| Sudeste | 34 | 84 | 9,2 | 15,7 |
+| Sul | 21 | 112 | 9,4 | 19,8 |
+| Nordeste | 20 | 38 | 8,2 | 22,7 |
+| Centro-Oeste | 12 | 21 | 8,1 | 14,6 |
+| Exterior | 9 | 78 | 13,0 | 20,7 |
+| Norte | 9 | 48 | 9,4 | 19,7 |
+| **Total** | **105** | **63** | **9,3** | **19,3** |
+
+![Erro × deriva e erro por região (hindcast com a análise GFS)](figuras/validacao_brasil.png)
+
+O erro não cresce na proporção da deriva: no Sul, onde os balões andam mais de 100 km, o erro continua perto de 10 km
+(erro relativo mediano de 14% no conjunto). A persistência por sítio erra
+27,5 km.
+
+## Calibração da incerteza
+
+![Cobertura das regiões de 50% e 90% em função do ruído de vento σ](figuras/calibracao.png){width=70%}
+
+Com σ = 1 m/s, 50% dos voos caem na região de 50% e 78% na de 90%;
+com σ = 2 m/s as regiões ficam largas demais (84% e 100%).
+O valor que leva a região de 90% ao nominal é σ ≈ 1,5 m/s (vento de análise).
+
+## Erro em função da antecedência
+
+| Antecedência | Voos | Erro mediano (km) | Erro P90 (km) | σ calibrado (m/s) |
+|---|---|---|---|---|
+| análise (0 h) | 19 | 6,2 | 10,9 | 1,0 |
+| 1 dia(s) | 19 | 8,0 | 13,9 | 1,0 |
+| 2 dia(s) | 19 | 10,8 | 24,0 | 1,5 |
+| 3 dia(s) | 19 | 11,5 | 24,9 | 1,5 |
+| 4 dia(s) | 19 | 15,5 | 26,4 | 1,5 |
+| 5 dia(s) | 19 | 18,1 | 39,6 | 2,0 |
+
+![Erro de pouso com previsões GFS de 1 a 5 dias](figuras/antecedencia.png)
+
+Este é o cenário real: a equipe decide o lançamento dias antes. A previsão diária do site usa o σ da tabela acima
+para cada antecedência, então a elipse de amanhã é mais estreita que a de daqui a 3 dias — e ambas são honestas.
+
+## Onde o vento do modelo erra
+
+![RMSE do vento por altitude: GFS análise × SondeHub, GFS 48 h e ERA5 × IGRA](figuras/vento_camadas.png){width=70%}
+
+O erro é maior na corrente de jato (12–17 km) e acima de 24 km, onde há menos observações assimiladas. Na
+média nacional o RMSE vetorial da análise GFS contra o vento medido pelas sondas é 5,2 m/s.
+
+## Aprendizado de máquina
+
+**GFS 48 h, teste em 2026:**
+
+| Modelo | RMSE vetorial (m/s) | MAE u (m/s) | MAE v (m/s) | R² resíduo u | R² resíduo v |
+|---|---|---|---|---|---|
+| Sem correção | 5,76 | 3,03 | 3,25 | -0,010 | -0,001 |
+| Viés por camada | 5,72 | 3,01 | 3,24 | 0,009 | 0,005 |
+| **Ridge** | 5,65 | 2,99 | 3,19 | 0,018 | 0,042 |
+| RandomForest | 5,64 | 2,99 | 3,19 | 0,015 | 0,051 |
+| GradientBoosting | 5,68 | 3,02 | 3,20 | -0,000 | 0,041 |
+| MLP | 5,86 | 3,10 | 3,33 | -0,051 | -0,032 |
+
+**ERA5, teste em 2025–2026:**
+
+| Modelo | RMSE vetorial (m/s) | MAE u (m/s) | MAE v (m/s) | R² resíduo u | R² resíduo v |
+|---|---|---|---|---|---|
+| Sem correção | 4,06 | 2,01 | 2,24 | -0,001 | -0,001 |
+| Viés por camada | 4,06 | 2,01 | 2,24 | 0,000 | 0,001 |
+| Ridge | 4,00 | 1,98 | 2,20 | 0,032 | 0,026 |
+| **RandomForest** | 3,91 | 1,93 | 2,16 | 0,071 | 0,069 |
+| GradientBoosting | 3,90 | 1,93 | 2,16 | 0,080 | 0,075 |
+| MLP | 3,91 | 1,94 | 2,16 | 0,073 | 0,071 |
+
+![Comparação dos modelos de correção do vento](figuras/ml_modelos.png)
+
+Resultado honesto: a correção reduz pouco o erro. No GFS 48 h, erro mediano da deriva na subida de **5,1 km** com o vento cru, 4,6 km com a correção de viés por camada e 4,9 km com o Ridge (321 sondagens de teste; deriva observada mediana 33,6 km). As variáveis mais importantes
+(permutação) são `u_m`, `u_abaixo`, `u_acima`, `v_acima` — o próprio vento do modelo e seu contexto vertical; mês e altitude quase não ajudam.
+**Conclusão:** o erro do vento é dominado por uma componente não previsível a partir do perfil do modelo; o caminho certo
+é tratá-lo como **incerteza calibrada** (Monte Carlo com σ por antecedência), e não como viés a corrigir. O intervalo
+quantílico de 80% do Gradient Boosting cobriu 70%
+dos casos de teste (u) — abaixo do nominal, sinal de mudança de regime entre 2025 e 2026 (*data drift*).
+
+## Climatologia 2015–2025 e série temporal
+
+![Densidade de pousos por mês (vento diário ERA5)](figuras/climatologia_mensal.png)
+
+Em junho a distância mediana de pouso é 45 km (rumo 91°); em outubro,
+30 km. No verão o balão cai a oeste; no inverno, a leste — reflexo dos ventos de oeste
+da alta troposfera no inverno e dos ventos de leste da estratosfera no verão.
+
+![Vento médio sobre a FCTE por mês e altitude](figuras/perfil_vento.png)
+
+![Série temporal da deriva e a Oscilação Quase-Bienal](figuras/serie_qbo.png)
+
+A deriva de um mesmo mês muda de um ano para outro. Parte dessa variação acompanha a Oscilação Quase-Bienal [@baldwin2001]
+(correlação de 0,38 entre a anomalia leste–oeste e o índice QBO em 30 hPa): em anos de QBO de leste a
+estratosfera empurra o balão mais para oeste. Por isso uma climatologia de um único ano não basta.
+
+![O vento médio mensal subestima a dispersão real](figuras/diario_vs_mensal.png){width=75%}
+
+## Risco e janela de lançamento (SIG)
+
+Os pousos simulados foram agregados em hexágonos H3 de resolução 7 [@h3] e cruzados com cobertura do solo, relevo,
+população e aeródromos (buffer de 5 km calculado em SIRGAS 2000 / UTM 23S). Por mês, calcula-se a probabilidade de o
+balão cair em área habitada (>100 hab/km²), a até 5 km de um aeródromo e em água, e um índice de recuperação
+(terreno aberto e plano).
+
+![Risco e recuperação por mês](figuras/risco_mensal.png)
+
+No ano, 18,4% dos pousos caem em área habitada,
+13,8% a até 5 km de um aeródromo e 1,0% em água.
+Os meses com menor risco e melhor recuperação são **jan, fev, ago**. O mapa interativo está em [Mapas](mapas.qmd).
+
+# Deploy
+
+Código no GitHub e site no **GitHub Pages**, publicado por GitHub Actions: `ci.yml` roda lint (ruff) e testes (pytest) a
+cada *push*; `previsao.yml` roda **todo dia às 07h13 de Brasília**, baixa o ciclo GFS mais recente da NOAA, simula 300
+lançamentos para cada um dos próximos 3 dias, renderiza o site com Quarto e publica — dado atualizado automaticamente, sem
+servidor.
+
+# Código e reprodutibilidade
+
+Ambiente com `uv` (`pyproject.toml` + `uv.lock`). Para reproduzir tudo do zero:
+
+```bash
+git clone https://github.com/lizestrela/strato-bsb && cd strato-bsb
+uv sync
+uv run python -m strato_bsb.pipeline   # baixa os dados, valida, treina, gera figuras e o site
+uv run quarto render relatorio         # site em site/
+```
+
+Os módulos estão em `src/strato_bsb/` (dados, voos, fisica, ventos, validacao, validacao_brasil, igra, ml, climatologia,
+risco, previsao, graficos, site). Detalhes em [Dados e código](dados.qmd).
+
+# Produto final
+
+1. **Previsão diária** de pouso para a UnB/FCTE com regiões de 50/90% calibradas e indicadores de risco ([página](previsao.qmd)).
+2. **Mapas web**: validação nacional, climatologia mensal e hexágonos H3 de risco ([página](mapas.qmd)).
+3. **Base de dados aberta** de voos validados, vento sonda × modelo e risco em H3 (GeoParquet, consultável com DuckDB).
+4. **Pacote Python** reprodutível, com testes e integração contínua.
+
+# Limitações e próximos passos
+
+- O histórico completo do SondeHub (S3) ficou fechado ao público; a validação com GNSS usa os voos dos últimos ~10 dias
+  (105 voos, 12 sítios) e os perfis de vento do IGRA compensam no volume. Um próximo passo é pedir acesso ao
+  histórico e repetir a validação com milhares de voos.
+- O ERA5 assimila as mesmas radiossondas usadas no ML; o caso do GFS 48 h é o teste independente.
+- Os parâmetros do balão do Distrito Espacial (taxa de subida, estouro) são hipóteses; o código aceita os valores reais
+  assim que houver voos da equipe — cada voo novo também vira dado de validação.
+- O índice de risco é simples e auditável, não uma análise de segurança. Lançamentos exigem autorização do DECEA.
+- Próximos passos: previsão por conjunto (GEFS) no lugar do ruído gaussiano; publicar a base no Hugging Face/Zenodo.
+
+# Conclusão
+
+Com física simples e vento de previsão aberto é possível prever o pouso de um balão estratosférico com erro de
+~9 km — e, mais importante, **dizer quanto se pode confiar** nessa previsão, com regiões
+calibradas contra voos reais. O aprendizado de máquina mostrou onde está o limite (o erro aleatório do vento), e a
+camada SIG transforma a previsão em decisão: onde e quando lançar.
+
+# Referências {.unnumbered}
+
+::: {#refs}
+:::

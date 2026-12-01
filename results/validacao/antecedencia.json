@@ -1,0 +1,68 @@
+{
+  "0": {
+    "n": 19,
+    "mediana_km": 6.2,
+    "media_km": 7.2,
+    "p90_km": 10.9,
+    "ruido_calibrado_ms": 1.0,
+    "cobertura": {
+      "c50": 0.79,
+      "c90": 0.89
+    }
+  },
+  "24": {
+    "n": 19,
+    "mediana_km": 8.0,
+    "media_km": 8.9,
+    "p90_km": 13.9,
+    "ruido_calibrado_ms": 1.0,
+    "cobertura": {
+      "c50": 0.47,
+      "c90": 0.95
+    }
+  },
+  "48": {
+    "n": 19,
+    "mediana_km": 10.8,
+    "media_km": 13.5,
+    "p90_km": 24.0,
+    "ruido_calibrado_ms": 1.5,
+    "cobertura": {
+      "c50": 0.58,
+      "c90": 1.0
+    }
+  },
+  "72": {
+    "n": 19,
+    "mediana_km": 11.5,
+    "media_km": 13.8,
+    "p90_km": 24.9,
+    "ruido_calibrado_ms": 1.5,
+    "cobertura": {
+      "c50": 0.47,
+      "c90": 0.95
+    }
+  },
+  "96": {
+    "n": 19,
+    "mediana_km": 15.5,
+    "media_km": 15.2,
+    "p90_km": 26.4,
+    "ruido_calibrado_ms": 1.5,
+    "cobertura": {
+      "c50": 0.53,
+      "c90": 0.84
+    }
+  },
+  "120": {
+    "n": 19,
+    "mediana_km": 18.1,
+    "media_km": 20.5,
+    "p90_km": 39.6,
+    "ruido_calibrado_ms": 2.0,
+    "cobertura": {
+      "c50": 0.53,
+      "c90": 0.79
+    }
+  }
+}

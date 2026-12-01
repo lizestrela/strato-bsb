@@ -1,0 +1,23 @@
+---
+title: "Mapas interativos"
+toc: false
+---
+
+## Previsão e climatologia (Brasília)
+
+Pousos prováveis por mês (ERA5), validação com radiossondas de Brasília e o raio de 5 km do Aeroporto de Brasília.
+
+<iframe class="mapa" src="mapas/mapa.html"></iframe>
+
+## Risco e recuperação em hexágonos H3
+
+Probabilidade de pouso, índice de risco (pouso × exposição) e índice de recuperação por hexágono (~5 km²),
+com os aeródromos da região. Passe o mouse para ver os valores.
+
+<iframe class="mapa" src="mapas/mapa_risco_h3.html"></iframe>
+
+## Validação nacional
+
+Trajetórias observadas (cinza) e simuladas (laranja) de radiossondas da América do Sul, e os pontos finais.
+
+<iframe class="mapa" src="mapas/mapa_brasil.html"></iframe>

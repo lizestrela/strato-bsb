@@ -16,14 +16,26 @@ CINZA = RGBColor(0x5F, 0x66, 0x72)
 BRANCO = RGBColor(0xFF, 0xFF, 0xFF)
 FUNDO = RGBColor(0xF3, 0xF5, 0xF8)
 
-val = json.loads((RAIZ / "results/validacao/metricas.json").read_text())
-cli = json.loads((RAIZ / "results/climatologia/climatologia_FCTE_Gama_2025.json").read_text())
+def ler(p):
+    return json.loads((RAIZ / p).read_text())
+
+
+val = ler("results/validacao/metricas.json")
+vbr = ler("results/validacao_brasil/metricas.json")
+lead = ler("results/validacao/antecedencia.json")
+mlg = ler("results/ml/gfs/metricas.json")
+mle = ler("results/ml/era5/metricas.json") if (RAIZ / "results/ml/era5/metricas.json").exists() else None
+igra = ler("results/igra_resumo.json")
+ris = ler("results/risco/indicadores.json")
+_cl = sorted((RAIZ / "results/climatologia").glob("climatologia_FCTE_Gama_*_*.json"))
+cli = json.loads(_cl[-1].read_text()) if _cl else ler("results/climatologia/climatologia_FCTE_Gama_2025.json")
+cli25 = ler("results/climatologia/climatologia_FCTE_Gama_2025.json")
 g, p50, mm, pe = (val["simulador_gfs"], val["simulador_gfs_vento_ate_50hPa"], val["vento_medio_mensal_era5"],
                   val["persistencia_deriva_media"])
 dists = [e["distancia_mediana_km"] for e in cli["vento_diario"].values()]
-r_d = sum(e["raio_dispersao_r90_km"] for e in cli["vento_diario"].values()) / 12
-r_m = sum(e["raio_dispersao_r90_km"] for e in cli["vento_medio_mensal"].values()) / 12
-n_traj = sum(e["n"] for e in cli["vento_diario"].values())
+anos = cli.get("anos", [2025, 2025])
+n_traj = cli.get("n_pousos") or sum(e["n"] for e in cli["vento_diario"].values())
+MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
 
 prs = Presentation()
 prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
@@ -94,7 +106,7 @@ retangulo(s, 0, 0, W, H, AZUL)
 caixa(s, Inches(0.8), Inches(0.7), Inches(11), Inches(0.5), "FUTURE TECH LEADERS BRASIL 2026 · SPACE TECH BOOTCAMP · PNUD · AEB", 14, RGBColor(0xC8, 0xD3, 0xE6), True)
 caixa(s, Inches(0.8), Inches(2.0), Inches(11.5), Inches(1.3), "StratoBSB", 66, BRANCO, True)
 caixa(s, Inches(0.8), Inches(3.3), Inches(11.5), Inches(1.4),
-      "Onde o balão estratosférico vai cair? Previsão de trajetória e de zonas de pouso no DF com física de voo, ERA5, GFS e radiossondas reais", 24, BRANCO)
+      "Onde o balão estratosférico vai cair? Previsão probabilística de pouso no DF, validada com radiossondas reais", 26, BRANCO)
 caixa(s, Inches(0.8), Inches(5.4), Inches(9), Inches(1.0),
       ["Liz Stella Cunha Bernardes Monteiro", "Engenharia Aeroespacial · UnB · Distrito Espacial (LASE/UnB + AEB)"], 17, RGBColor(0xDD, 0xE4, 0xF0))
 imagem(s, "qr_site.png", Inches(11.0), Inches(5.0), h=Inches(1.9))
@@ -104,138 +116,167 @@ caixa(s, Inches(10.4), Inches(6.9), Inches(2.8), Inches(0.4), "lizestrela.github
 s = base("Um balão sobe a 30 km e o vento decide onde ele cai", "1 · Problema e objetivo", 2)
 caixa(s, Inches(0.6), Inches(1.7), Inches(6.4), Inches(5), [
     ("O Distrito Espacial lança balões com experimentos de estudantes e escolas do DF.", 18, CINZA, False),
-    ("Subida até ~30 km, estouro e descida de paraquedas: a carga viaja dezenas de km, levada por ventos que mudam de direção com a altitude.", 18, CINZA, False),
-    ("Saber antes onde ela cai é questão de:", 18, AZUL, True),
-    ("• segurança: cidades, Lago Paranoá, aeródromos, espaço aéreo de Brasília", 17, CINZA, False),
-    ("• recuperação da carga e dos dados", 17, CINZA, False),
-    ("• planejamento da autorização junto ao DECEA", 17, CINZA, False),
+    ("Subida até ~30 km, estouro e descida de paraquedas: em 2 a 3 horas a carga viaja dezenas de km, levada por ventos que mudam de direção com a altitude.", 18, CINZA, False),
+    ("Saber antes onde ela cai decide:", 18, AZUL, True),
+    ("• a segurança: cidades, o Aeroporto de Brasília e dezenas de pistas na região", 17, CINZA, False),
+    ("• a recuperação da carga e dos dados", 17, CINZA, False),
+    ("• o dia e o mês do lançamento", 17, CINZA, False),
 ])
-r = retangulo(s, Inches(7.4), Inches(1.8), Inches(5.3), Inches(4.6), FUNDO)
+retangulo(s, Inches(7.4), Inches(1.8), Inches(5.3), Inches(4.6), FUNDO)
 caixa(s, Inches(7.7), Inches(2.0), Inches(4.8), Inches(4.3), [
     ("Objetivo", 20, LARANJA, True),
-    ("Um simulador físico de voo, alimentado por ventos de reanálise e de previsão e validado com voos reais, que entrega:", 16, CINZA, False),
-    ("1. o pouso provável de um lançamento", 16, AZUL, True),
-    ("2. mapas mensais de onde os balões caem", 16, AZUL, True),
-    ("3. previsão atualizada todo dia, de forma automática", 16, AZUL, True),
+    ("Uma previsão de pouso aberta, diária e com incerteza confiável:", 16, CINZA, False),
+    ("1. onde o balão cai amanhã (regiões de 50% e 90%)", 16, AZUL, True),
+    ("2. quanto confiar: erro medido em voos reais", 16, AZUL, True),
+    ("3. em que mês é mais seguro lançar", 16, AZUL, True),
+    ("Pergunta central: as regiões de 50% e 90% acertam 50% e 90% das vezes?", 15, LARANJA, True),
 ])
 
-# 3 — ODS
-s = base("Relação com os Objetivos de Desenvolvimento Sustentável", "2 · ODS", 3)
-ods = [("ODS 9", "Indústria, inovação e infraestrutura", "Ferramenta aberta para missões de balão, a porta de entrada mais barata para a capacidade espacial nacional."),
-       ("ODS 4", "Educação de qualidade", "Apoia o Distrito Espacial, que leva experimentos de estudantes e escolas do DF à estratosfera."),
-       ("ODS 11", "Cidades sustentáveis", "Escolher janelas de lançamento que evitam pousos em áreas urbanas, água e perto do Aeroporto de Brasília."),
-       ("ODS 17", "Parcerias", "Dados abertos (SondeHub, Copernicus, NOAA) e parceria UnB, AEB e PNUD.")]
+# 3 — ODS e tecnologias espaciais
+s = base("ODS e tecnologias espaciais no projeto", "2 · ODS e relação com o espaço", 3)
+ods = [("ODS 9", "Inovação e infraestrutura", "Quase-espaço barato para testar cargas e subsistemas de satélite."),
+       ("ODS 4", "Educação", "Lançamentos educacionais mais seguros com escolas do DF."),
+       ("ODS 11", "Cidades", "Menos risco de queda em áreas habitadas e perto de aeródromos."),
+       ("ODS 13", "Clima", "Radiossondas alimentam previsão e reanálise; recuperar sondas reduz lixo eletrônico.")]
 for i, (a, b, c) in enumerate(ods):
     x = Inches(0.6 + i * 3.1)
-    retangulo(s, x, Inches(2.0), Inches(2.9), Inches(0.9), AZUL)
-    caixa(s, x + Inches(0.15), Inches(2.08), Inches(2.6), Inches(0.8), [(a, 24, BRANCO, True)])
-    retangulo(s, x, Inches(2.9), Inches(2.9), Inches(3.4), FUNDO)
-    caixa(s, x + Inches(0.15), Inches(3.0), Inches(2.6), Inches(3.2), [(b, 17, AZUL, True), (c, 15, CINZA, False)])
+    retangulo(s, x, Inches(1.8), Inches(2.9), Inches(0.75), AZUL)
+    caixa(s, x + Inches(0.15), Inches(1.85), Inches(2.6), Inches(0.7), [(a, 22, BRANCO, True)])
+    retangulo(s, x, Inches(2.55), Inches(2.9), Inches(2.1), FUNDO)
+    caixa(s, x + Inches(0.15), Inches(2.62), Inches(2.6), Inches(2.0), [(b, 16, AZUL, True), (c, 14, CINZA, False)])
+caixa(s, Inches(0.6), Inches(4.9), Inches(12.2), Inches(2.0), [
+    ("Tecnologias espaciais usadas", 18, LARANJA, True),
+    ("GNSS das radiossondas · Sentinel-1/2 (ESA WorldCover) · Copernicus DEM (radar TanDEM-X) · reanálise ERA5 e previsão GFS (assimilam satélites) · indexação H3", 15, CINZA, False),
+    ("O produto serve a missões de quase-espaço do Distrito Espacial (UnB + AEB).", 15, AZUL, True),
+])
 
 # 4 — Dados
-s = base("Dados: GNSS, reanálise e previsão, tudo aberto", "3 · Dados", 4)
-linhas = [("Radiossondas de Brasília (SondeHub)", f"{g['n']} voos reais com posição GNSS a cada segundo (22/11 a 01/12/2026), lançados do Aeroporto de Brasília", "API pública · JSON · CC BY-SA"),
-          ("ERA5 (Copernicus/ECMWF)", "Vento u, v em 37 níveis (1000 a 1 hPa), grade de 0,25°, todos os dias de 2025 às 12 UTC (9h de Brasília)", "ARCO-ERA5 · Zarr na nuvem"),
-          ("GFS (NOAA)", "Análises para validar e previsões até 72 h para o produto diário, até 0,01 hPa", "AWS Open Data · GRIB2")]
-for i, (a, b, c) in enumerate(linhas):
-    y = Inches(1.9 + i * 1.5)
-    retangulo(s, Inches(0.6), y, Inches(0.12), Inches(1.2), LARANJA)
-    caixa(s, Inches(0.9), y, Inches(11.8), Inches(1.3), [(a, 20, AZUL, True), (b, 16, CINZA, False), (c, 13, LARANJA, True)])
-caixa(s, Inches(0.9), Inches(6.35), Inches(11.8), Inches(0.6),
-      "Vento: velocidade = √(u² + v²) · direção = (270° − atan2(v, u)) mod 360 · o simulador usa u e v diretamente", 14, CINZA)
+s = base("Dados: tudo aberto, lido direto da nuvem", "3 · Dados", 4)
+itens = [(f"{vbr['voos_validados']} voos · {vbr['sitios']} sítios", "SondeHub: trajetórias GNSS reais (1 ponto/s) de radiossondas da América do Sul, 22/11–01/12/2026"),
+         (f"{igra['sondagens']:,} sondagens".replace(",", "."), f"IGRA/NOAA: perfis oficiais de vento de Brasília, {igra['inicio'][:4]}–{igra['fim'][:4]}"),
+         (f"ERA5 {anos[0]}–2026", "37 níveis de pressão, 0,25°, em Zarr (ARCO, Google Cloud): só o chunk de cada dia"),
+         ("GFS (NOAA)", "análises e previsões de 1 a 5 dias em GRIB2 na AWS: só os bytes de u, v e altura"),
+         ("SIG", "ESA WorldCover 10 m e Copernicus DEM (COG), população Kontur (H3), aeródromos OurAirports")]
+for i, (a, b) in enumerate(itens):
+    y = Inches(1.75 + i * 1.02)
+    retangulo(s, Inches(0.6), y, Inches(0.12), Inches(0.8), LARANJA)
+    caixa(s, Inches(0.9), y - Inches(0.05), Inches(3.6), Inches(0.9), [(a, 19, AZUL, True)])
+    caixa(s, Inches(4.5), y, Inches(8.3), Inches(0.9), [(b, 15, CINZA, False)])
 
 # 5 — Metodologia
-s = base("Metodologia: da física do voo ao produto", "4 · Metodologia", 5)
-passos = ["Dados\nvoos GNSS + vento", "Limpeza\nduplicatas, saltos, pré-lançamento e pós-pouso", "Física do voo\nsubida, estouro, descida · RK4",
-          "Validação\npouso previsto × real", "Monte Carlo\nincerteza do balão e do vento", "Produtos\nmapas mensais + previsão diária"]
+s = base("Metodologia: física, incerteza calibrada, ML e SIG", "4 · Metodologia", 5)
+passos = ["ETL\nlimpeza GNSS, IGRA, recorte de Zarr/GRIB/COG", "Física do voo\nsubida, estouro, descida · RK4, passo 10 s",
+          "Monte Carlo\nσ do vento calibrado com voos reais", "ML (MOS)\ncorrige o vento com 9 mil sondagens",
+          "Validação\nerro de pouso, cobertura 50/90%", "SIG H3\nrisco e recuperação por mês"]
 for i, ptxt in enumerate(passos):
     x = Inches(0.6 + i * 2.08)
-    retangulo(s, x, Inches(1.9), Inches(1.95), Inches(1.6), AZUL if i in (2, 3) else FUNDO)
+    destaque = i in (1, 2, 3)
+    retangulo(s, x, Inches(1.8), Inches(1.95), Inches(1.75), AZUL if destaque else FUNDO)
     t1, t2 = ptxt.split("\n")
-    corT = BRANCO if i in (2, 3) else AZUL
-    corS = BRANCO if i in (2, 3) else CINZA
-    caixa(s, x + Inches(0.1), Inches(2.0), Inches(1.75), Inches(1.5), [(t1, 16, corT, True), (t2, 12, corS, False)])
-caixa(s, Inches(0.6), Inches(3.9), Inches(12.2), Inches(2.9), [
-    ("O balão acompanha o vento:  dλ/dt = u / ((R+h)·cos φ),  dφ/dt = v / (R+h)", 17, AZUL, True),
-    ("Subida a taxa constante · estouro na altitude-alvo · descida  w(h) = w₀·√(ρ₀/ρ(h))  com a atmosfera padrão", 17, AZUL, True),
-    ("Vento interpolado em latitude, longitude e altitude; integração Runge-Kutta de 4ª ordem, passo de 10 s, vetorizada", 15, CINZA, False),
-    ("Validação: parâmetros de cada voo medidos na própria telemetria · Mapas: balão educacional típico (subida 5 m/s, estouro 28 km, descida 5,5 m/s)", 15, CINZA, False),
-    ("Testes automáticos: vento nulo → pousa no lançamento; vento constante → deslocamento = vento × tempo; convergência do passo", 15, CINZA, False),
+    caixa(s, x + Inches(0.1), Inches(1.9), Inches(1.75), Inches(1.6), [(t1, 16, BRANCO if destaque else AZUL, True), (t2, 12, BRANCO if destaque else CINZA, False)])
+caixa(s, Inches(0.6), Inches(3.85), Inches(12.2), Inches(3.0), [
+    ("dλ/dt = u / ((R+h)·cos φ),  dφ/dt = v / (R+h),  descida w(h) = w₀·√(ρ₀/ρ(h))", 17, AZUL, True),
+    ("ML: regressão do resíduo (vento da sonda − vento do modelo) com Ridge, Random Forest, Gradient Boosting e MLP", 15, CINZA, False),
+    ("Divisão temporal (treino 2025 → teste 2026 no GFS; 2015–2024 → 2025–26 no ERA5), validação cruzada em blocos de tempo, re-treino e teste único", 15, CINZA, False),
+    ("Baselines sempre: persistência, vento sem correção, viés médio por camada", 15, CINZA, False),
+    ("Hexágonos H3 r7 (~5 km²); buffer de aeródromos em SIRGAS 2000/UTM 23S; GeoParquet + DuckDB", 15, CINZA, False),
 ])
 
-# 6 — Validação
-s = base(f"Resultado 1: o simulador acerta o pouso com erro mediano de {br(g['mediana_km'])} km", "5 · Resultados", 6)
-imagem(s, "validacao_mapa.png", Inches(0.5), Inches(1.6), h=Inches(5.35))
-cartao(s, Inches(6.3), Inches(1.8), Inches(3.2), Inches(2.1), f"{br(g['mediana_km'])} km", f"erro mediano do pouso previsto ({g['n']} voos reais)")
-cartao(s, Inches(9.7), Inches(1.8), Inches(3.2), Inches(2.1), f"{val['deriva_observada_mediana_km']:.0f} km", "deriva mediana observada entre lançamento e pouso")
-cartao(s, Inches(6.3), Inches(4.1), Inches(3.2), Inches(2.1), f"{100 * (1 - g['mediana_km'] / pe['mediana_km']):.0f}%", f"menos erro que repetir a deriva média ({br(pe['mediana_km'])} km)")
-cartao(s, Inches(9.7), Inches(4.1), Inches(3.2), Inches(2.1), f"P90 {g['p90_km']:.0f} km", "9 em cada 10 pousos previstos com erro menor que isso")
+# 6 — Resultado 1: validação nacional
+gb = vbr["simulador_gfs"]
+s = base(f"Resultado 1: erro mediano de {br(gb['mediana_km'])} km em {vbr['voos_validados']} voos reais", "5 · Resultados", 6)
+imagem(s, "validacao_brasil.png", Inches(0.4), Inches(1.6), w=Inches(8.6))
+cartao(s, Inches(9.3), Inches(1.7), Inches(3.6), Inches(1.6), f"{br(gb['mediana_km'])} km", f"erro mediano (deriva típica {vbr['deriva_obs_mediana_km']:.0f} km)")
+cartao(s, Inches(9.3), Inches(3.45), Inches(3.6), Inches(1.6), f"{100 * (1 - gb['mediana_km'] / vbr['persistencia_por_sitio']['mediana_km']):.0f}%", f"menos erro que a persistência ({br(vbr['persistencia_por_sitio']['mediana_km'])} km)")
+cartao(s, Inches(9.3), Inches(5.2), Inches(3.6), Inches(1.6), f"{br(vbr['erro_relativo_mediano'] * 100, 0)}%", "erro relativo mediano: no Sul os balões andam >100 km e o erro segue ~10 km")
 
-# 7 — Abordagens
-s = base("Vento do dia × vento médio: a estratosfera importa", "5 · Resultados", 7)
-imagem(s, "validacao_erros.png", Inches(0.4), Inches(1.6), w=Inches(7.6))
-caixa(s, Inches(8.3), Inches(1.8), Inches(4.6), Inches(5), [
-    ("Abordagens comparadas", 19, AZUL, True),
-    (f"• Vento do dia, todos os níveis: {br(g['mediana_km'])} km", 16, CINZA, False),
-    (f"• Cortando o vento acima de 20 km (50 hPa): {br(p50['mediana_km'])} km", 16, CINZA, False),
-    (f"• Persistência da deriva média: {br(pe['mediana_km'])} km", 16, CINZA, False),
-    (f"• Vento médio mensal (ERA5): {br(mm['mediana_km'])} km", 16, CINZA, False),
-    ("O vento médio do mês erra mais que a persistência: o regime de ventos da estratosfera muda de um ano para outro, e a média apaga os dias de vento forte.", 15, LARANJA, True),
+# 7 — Resultado 2: antecedência e calibração
+s = base("Resultado 2: quanto confiar na previsão de 1 a 5 dias", "5 · Resultados", 7)
+imagem(s, "antecedencia.png", Inches(0.4), Inches(1.55), w=Inches(7.4))
+imagem(s, "calibracao.png", Inches(7.9), Inches(1.6), w=Inches(5.0))
+c1 = vbr["calibracao_ruido_vento"]["1"]
+caixa(s, Inches(7.9), Inches(4.9), Inches(5.0), Inches(2.0), [
+    (f"Erro: {br(lead['24']['mediana_km'])} km com 1 dia → {br(lead['120']['mediana_km'])} km com 5 dias", 16, AZUL, True),
+    (f"Com σ = 1 m/s, {c1['cobertura50'] * 100:.0f}% dos voos caem na região de 50% e {c1['cobertura90'] * 100:.0f}% na de 90%.", 14, CINZA, False),
+    ("A previsão diária usa o σ calibrado de cada antecedência: a elipse é honesta.", 14, LARANJA, True),
 ])
 
-# 8 — Mapas mensais
-s = base("Resultado 2: onde um balão lançado da FCTE às 9h tende a cair", "5 · Resultados", 8)
-imagem(s, "climatologia_mensal.png", Inches(0.4), Inches(1.5), h=Inches(5.45))
-caixa(s, Inches(7.4), Inches(1.7), Inches(5.5), Inches(5.2), [
-    (f"{n_traj:,} trajetórias simuladas".replace(",", "."), 19, AZUL, True),
-    ("ERA5, todos os dias de 2025, 40 lançamentos por dia", 15, CINZA, False),
-    (f"• Distância mediana: {min(dists):.0f} a {max(dists):.0f} km, conforme o mês", 16, CINZA, False),
-    ("• Verão: pousos a oeste (estratosfera com vento de leste)", 16, CINZA, False),
-    ("• Inverno: pousos a leste (jato de oeste na alta troposfera)", 16, CINZA, False),
-    ("• Out–nov: os ventos se compensam e o balão cai mais perto", 16, CINZA, False),
-    (f"• Com o vento médio do mês, 90% dos pousos caberiam em ~{r_m:.0f} km; com o vento real do dia, ~{r_d:.0f} km", 16, LARANJA, True),
+# 8 — Resultado 3: ML
+esc = mlg["modelo_escolhido_pela_cv"]
+mg = mlg["modelos"]
+s = base("Resultado 3: o ML mostra onde está o limite", "5 · Resultados · aprendizado de máquina", 8)
+imagem(s, "ml_modelos.png", Inches(0.4), Inches(1.6), w=Inches(8.0))
+caixa(s, Inches(8.7), Inches(1.7), Inches(4.3), Inches(5.2), [
+    ("Correção do vento do GFS 48 h", 17, AZUL, True),
+    (f"RMSE {br(mg['Sem correção']['rmse_vetorial_ms'], 2)} → {br(mg[esc]['rmse_vetorial_ms'], 2)} m/s ({esc}, escolhido pela validação cruzada)", 15, CINZA, False),
+    (f"Deriva na subida: {br(mlg['erro_deriva_subida_teste']['cru']['mediana_km'])} → {br(mlg['erro_deriva_subida_teste'][esc]['mediana_km'])} km", 15, CINZA, False),
+    ("Ganho pequeno e honesto: o erro do vento é quase todo aleatório.", 16, LARANJA, True),
+    ("Conclusão de método: tratar como incerteza calibrada (Monte Carlo), não como viés a corrigir.", 15, AZUL, True),
+    ("Variáveis mais importantes: o próprio vento do modelo e o contexto vertical.", 13, CINZA, False),
+] + ([(f"ERA5 ({mle['sondagens_treino']:,} sondagens de treino): ".replace(",", ".")
+       + f"{br(mle['modelos']['Sem correção']['rmse_vetorial_ms'], 2)} → "
+       f"{br(mle['modelos'][mle['modelo_escolhido_pela_cv']]['rmse_vetorial_ms'], 2)} m/s; o intervalo de 80% cobriu "
+       f"{mle['incerteza_quantilica']['u']['cobertura_intervalo_80'] * 100:.0f}% (calibrado)", 13, CINZA, False)] if mle else []))
+
+# 9 — Resultado 4: climatologia e risco
+s = base(f"Resultado 4: quando e de onde lançar (ERA5 {anos[0]}–{anos[1]} + SIG)", "5 · Resultados", 9)
+imagem(s, "risco_mensal.png", Inches(0.4), Inches(1.6), w=Inches(7.8))
+rec = ", ".join(MESES[m - 1] for m in ris.get("meses_recomendados", []))
+caixa(s, Inches(8.5), Inches(1.7), Inches(4.5), Inches(5.2), [
+    (f"{n_traj:,} pousos simulados".replace(",", "."), 18, AZUL, True),
+    (f"Distância mediana de {min(dists):.0f} a {max(dists):.0f} km conforme o mês: oeste no verão, leste no inverno", 14, CINZA, False),
+    ("A deriva muda entre anos com a Oscilação Quase-Bienal", 14, CINZA, False),
+    (f"No ano: {br(ris['ano']['p_area_habitada_pct'])}% dos pousos em área habitada, {br(ris['ano']['p_ate5km_aerodromo_pct'])}% a ≤5 km de aeródromo", 14, CINZA, False),
+    (f"Melhores meses (menor risco, melhor recuperação): {rec}", 16, LARANJA, True),
 ])
 
-# 9 — Produto
-s = base("Resultado 3: previsão do próximo lançamento, atualizada todo dia", "5 · Produto e disponibilização", 9)
+# 10 — Produto e implementação
+s = base("Produto: previsão diária automática e site aberto", "6 · Implementação e disponibilização", 10)
 imagem(s, "previsao.png", Inches(0.5), Inches(1.5), h=Inches(5.45))
 caixa(s, Inches(6.6), Inches(1.7), Inches(6.3), Inches(5.2), [
     ("Como funciona", 19, AZUL, True),
-    ("• Todo dia, um workflow do GitHub Actions baixa a previsão GFS mais recente da NOAA", 16, CINZA, False),
-    ("• Roda 300 simulações de um lançamento da FCTE às 9h para os próximos 3 dias", 16, CINZA, False),
-    ("• Republica o site com as áreas de 50% e 90% de chance de pouso", 16, CINZA, False),
-    ("Sem servidor e sem chave de API: GitHub Pages + Actions", 16, AZUL, True),
-    ("Código aberto (MIT), testes no CI a cada push, README com reprodução em um comando por etapa", 15, CINZA, False),
+    ("• Todo dia, o GitHub Actions baixa o GFS mais recente da NOAA", 15, CINZA, False),
+    ("• 300 simulações por lançamento para os próximos 3 dias, com σ por antecedência", 15, CINZA, False),
+    ("• Indicadores de risco do pouso (área habitada, aeródromos, recuperação)", 15, CINZA, False),
+    ("• Site em Quarto no GitHub Pages: relatório, mapas H3, dados em GeoParquet", 15, CINZA, False),
+    ("CI com ruff + pytest a cada push · uv para reproduzir · código MIT", 15, AZUL, True),
     ("lizestrela.github.io/strato-bsb", 18, LARANJA, True),
 ])
 
-# 10 — Conclusão
-s = base("Conclusão, limitações e próximos passos", "6 · Conclusão", 10)
+# 11 — Conclusão
+s = base("Conclusão, limitações e próximos passos", "7 · Conclusão", 11)
 caixa(s, Inches(0.6), Inches(1.7), Inches(6.2), Inches(5.2), [
     ("Conclusão", 20, AZUL, True),
-    (f"Física simples + vento do dia em todos os níveis até a estratosfera previu o pouso de {g['n']} radiossondas reais com erro mediano de {br(g['mediana_km'])} km (deriva de ~{val['deriva_observada_mediana_km']:.0f} km).", 16, CINZA, False),
-    ("Médias mensais e regras de dedo erram de 3 a 5 vezes mais.", 16, CINZA, False),
-    ("O Distrito Espacial ganha mapas mensais para escolher a janela de lançamento e uma previsão diária para cada voo.", 16, CINZA, False),
+    (f"Física simples + vento de previsão aberto preveem o pouso com ~{gb['mediana_km']:.0f} km de erro, validado em {vbr['voos_validados']} voos reais de {vbr['sitios']} sítios.", 16, CINZA, False),
+    ("A incerteza é calibrada: as regiões de 50% e 90% acertam na proporção certa, inclusive com dias de antecedência.", 16, CINZA, False),
+    ("O ML mostrou o limite (erro aleatório do vento) e o SIG transformou a previsão em decisão: onde e quando lançar.", 16, CINZA, False),
 ])
 caixa(s, Inches(7.1), Inches(1.7), Inches(4.0), Inches(5.2), [
     ("Limitações", 18, LARANJA, True),
-    ("• Validação com 1 semana de voos: o arquivo histórico do SondeHub saiu do acesso público", 14, CINZA, False),
-    ("• Balão educacional com parâmetros assumidos", 14, CINZA, False),
-    ("• Terreno com altitude constante", 14, CINZA, False),
+    ("• Histórico GNSS do SondeHub fechado: 10 dias de voos (o IGRA cobre o volume)", 13, CINZA, False),
+    ("• Parâmetros do balão do Distrito Espacial ainda assumidos", 13, CINZA, False),
+    ("• Índice de risco simples; não substitui o DECEA", 13, CINZA, False),
     ("Próximos passos", 18, AZUL, True),
-    ("• Voos reais do Distrito Espacial", 14, CINZA, False),
-    ("• Correção do erro por machine learning com mais voos", 14, CINZA, False),
-    ("• Camadas de risco e de recuperação", 14, CINZA, False),
+    ("• Voos reais do Distrito Espacial como validação", 13, CINZA, False),
+    ("• Conjunto GEFS no lugar do ruído gaussiano", 13, CINZA, False),
+    ("• Base pública no Hugging Face/Zenodo", 13, CINZA, False),
 ])
 imagem(s, "qr_site.png", Inches(11.3), Inches(4.2), h=Inches(1.8))
 caixa(s, Inches(10.9), Inches(6.0), Inches(2.4), Inches(0.5), "site do projeto", 12, CINZA, alinh=PP_ALIGN.CENTER)
-caixa(s, Inches(0.6), Inches(6.45), Inches(10), Inches(0.5),
-      "Ferramenta acadêmica de planejamento: não substitui as autorizações do DECEA nem a análise de segurança da missão.", 11, CINZA)
 
-# Reserva
-s = base("Reserva: por que a direção muda ao longo do ano", "Reserva", 11)
+# Reservas
+s = base(f"Reserva: validação em Brasília ({g['n']} voos, pouso completo)", "Reserva", 12)
+imagem(s, "validacao_mapa.png", Inches(0.4), Inches(1.5), h=Inches(5.4))
+imagem(s, "validacao_erros.png", Inches(6.0), Inches(2.0), w=Inches(7.0))
+s = base("Reserva: onde o vento do modelo erra", "Reserva", 13)
+imagem(s, "vento_camadas.png", Inches(3.2), Inches(1.5), h=Inches(5.45))
+s = base("Reserva: série temporal da deriva e a QBO", "Reserva", 14)
+imagem(s, "serie_qbo.png", Inches(1.4), Inches(1.5), h=Inches(5.4))
+s = base("Reserva: densidade de pousos por mês", "Reserva", 15)
+imagem(s, "climatologia_mensal.png", Inches(2.4), Inches(1.45), h=Inches(5.5))
+s = base("Reserva: vento médio por mês e altitude", "Reserva", 16)
 imagem(s, "perfil_vento.png", Inches(2.4), Inches(1.5), h=Inches(5.4))
-s = base("Reserva: vento diário × vento médio mensal", "Reserva", 12)
+s = base("Reserva: vento diário × vento médio mensal", "Reserva", 17)
 imagem(s, "diario_vs_mensal.png", Inches(1.4), Inches(1.7), w=Inches(10.5))
 
 prs.save(RAIZ / "apresentacao" / "StratoBSB_apresentacao.pptx")

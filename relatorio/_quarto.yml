@@ -1,0 +1,56 @@
+project:
+  type: website
+  output-dir: ../site
+  render:
+    - index.qmd
+    - relatorio.qmd
+    - previsao.qmd
+    - mapas.qmd
+    - dados.qmd
+  resources:
+    - mapas/
+    - slides/
+    - figuras/
+
+lang: pt-BR
+
+website:
+  title: "StratoBSB"
+  site-url: https://lizestrela.github.io/strato-bsb
+  repo-url: https://github.com/lizestrela/strato-bsb
+  repo-actions: [source, issue]
+  page-navigation: true
+  navbar:
+    left:
+      - href: index.qmd
+        text: Início
+      - href: relatorio.qmd
+        text: Relatório
+      - href: previsao.qmd
+        text: Previsão de hoje
+      - href: mapas.qmd
+        text: Mapas
+      - href: dados.qmd
+        text: Dados e código
+      - href: slides/index.html
+        text: Slides
+    right:
+      - icon: github
+        href: https://github.com/lizestrela/strato-bsb
+  page-footer:
+    left: "Liz Stella Cunha Bernardes Monteiro · FTL Brasil 2026 — Space Tech Bootcamp · código MIT"
+    right: "Ferramenta acadêmica de planejamento. Não substitui as autorizações e coordenações exigidas pelo DECEA para lançamento de balões livres não tripulados nem a análise de segurança da missão."
+
+format:
+  html:
+    theme: cosmo
+    css: estilo.css
+    toc: true
+    toc-depth: 3
+    number-sections: false
+    fig-cap-location: bottom
+    smooth-scroll: true
+    link-external-newwindow: true
+
+bibliography: referencias.bib
+csl: abnt.csl

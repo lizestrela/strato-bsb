@@ -7,3 +7,9 @@ data/
 .ruff_cache/
 *.grib2
 *.idx
+site/
+relatorio/.quarto/
+relatorio/figuras/
+results/ml/*/base.parquet
+results/ml/*/teste_predicoes.parquet
+results/ml/era5/*.joblib

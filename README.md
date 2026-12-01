@@ -1,59 +1,88 @@
 # StratoBSB — onde o balão estratosférico vai cair?
 
-**Previsão de trajetória e de zonas de pouso de balões estratosféricos no Distrito Federal**, com um simulador físico de voo alimentado por ventos de reanálise (ERA5/Copernicus) e de previsão (GFS/NOAA), validado com voos reais de radiossondas lançadas do Aeroporto de Brasília (rede SondeHub).
+**Previsão probabilística de trajetória e de zona de pouso de balões estratosféricos no Distrito Federal**, com um simulador
+físico alimentado por vento de previsão (GFS/NOAA) e de reanálise (ERA5/Copernicus), **validado com voos reais** de radiossonda
+(SondeHub), com **incerteza calibrada**, **correção do vento por aprendizado de máquina** treinada com 9 mil radiossondagens de
+Brasília (IGRA/NOAA) e uma **camada SIG de risco** em hexágonos H3.
 
-Projeto final (capstone) do **Future Tech Leaders Brasil 2026 — Space Tech Bootcamp** (PNUD, AEB) · Liz Stella Cunha Bernardes Monteiro · Engenharia Aeroespacial, UnB · Distrito Espacial (LASE/UnB + AEB).
+Projeto final do **Future Tech Leaders Brasil 2026 — Space Tech Bootcamp** (PNUD, AEB) · Liz Stella Cunha Bernardes Monteiro ·
+Engenharia Aeroespacial, UnB · Distrito Espacial (LASE/UnB + AEB).
 
-- **Site (storytelling, mapas e previsão diária):** https://lizestrela.github.io/strato-bsb/
-- **Slides da apresentação:** https://lizestrela.github.io/strato-bsb/slides/ · `apresentacao/StratoBSB_apresentacao.pptx`
+- **Site (relatório, previsão diária, mapas):** https://lizestrela.github.io/strato-bsb/
+- **Slides:** https://lizestrela.github.io/strato-bsb/slides/ · `apresentacao/StratoBSB_apresentacao.pptx`
 
-![Validação](results/figuras/validacao_mapa.png)
+![Validação nacional](results/figuras/validacao_brasil.png)
 
-## O que o projeto entrega
+## Principais resultados
 
-1. **Simulador físico** (`src/strato_bsb/fisica.py`): subida a taxa constante, estouro, descida `w(h) = w0·sqrt(ρ0/ρ(h))`, deriva horizontal com o vento interpolado em latitude, longitude e altitude; integração Runge-Kutta 4 (passo de 10 s), vetorizada para Monte Carlo.
-2. **Validação com voos reais** (`validacao.py`): pouso previsto × pouso observado de radiossondas de Brasília, com o vento da análise GFS mais próxima. Compara com três alternativas: vento cortado em 50 hPa, vento médio mensal (ERA5) e persistência.
-3. **Mapas mensais de pouso** (`climatologia.py`): Monte Carlo para cada dia de 2025 (ERA5, 12 UTC) a partir da UnB/FCTE Gama; distância, direção, probabilidade por setor e raio de dispersão; comparação **vento diário × vento médio mensal**.
-4. **Previsão operacional automática** (`previsao.py` + `.github/workflows/previsao.yml`): todo dia o GitHub Actions baixa a previsão GFS mais recente, simula lançamentos da FCTE para os próximos 3 dias e republica o site.
-5. **Site estático** (`site/`) publicado pelo GitHub Pages; testes e lint no CI (`.github/workflows/ci.yml`).
+| Pergunta | Resultado | Arquivo |
+|---|---|---|
+| O simulador acerta o pouso? | erro mediano **9,3 km** em 105 voos de 12 sítios (deriva típica 63 km); persistência erra 27,5 km | `results/validacao_brasil/metricas.json` |
+| E em Brasília, até o chão? | **6,2 km** em 19 voos; vento médio mensal erra 32 km | `results/validacao/metricas.json` |
+| Com dias de antecedência? | 8,0 km (1 dia) → 18,1 km (5 dias) | `results/validacao/antecedencia.json` |
+| A incerteza é honesta? | σ = 1–1,5 m/s faz 50%/90% dos voos caírem nas regiões de 50%/90% | idem |
+| O ML corrige o vento? | pouco (RMSE 5,76 → 5,65 m/s no GFS 48 h): o erro restante é aleatório → tratado como incerteza | `results/ml/*/metricas.json` |
+| Quando lançar da FCTE? | 44 mil voos simulados (ERA5 2015–2025): oeste no verão, leste no inverno; jan, fev e ago com menor risco | `results/climatologia/`, `results/risco/indicadores.json` |
 
-Os números atualizados estão em `results/validacao/metricas.json` e `results/climatologia/climatologia_FCTE_Gama_2025.json`.
+## Como funciona
+
+```
+SondeHub (GNSS) ─┐                         ┌─ validação (105 voos) + calibração de σ
+IGRA (9 mil)  ───┼─ ETL ─ simulador RK4 ───┼─ ML (MOS): correção do vento
+GFS / ERA5    ───┘       + Monte Carlo     ├─ climatologia 2015–2025 → SIG H3 (risco, recuperação)
+                                           └─ previsão diária (GitHub Actions) → site Quarto
+```
+
+| Módulo (`src/strato_bsb/`) | Faz |
+|---|---|
+| `dados.py` | downloads: SondeHub (API), GFS (GRIB2 na AWS, só os bytes necessários), ERA5 (Zarr ARCO no Google Cloud) |
+| `igra.py` | lê as radiossondagens oficiais de Brasília (IGRA v2, NOAA/NCEI) |
+| `voos.py` | limpeza da telemetria (duplicatas, satélites, saltos, pré-lançamento e pós-pouso) e resumo de cada voo |
+| `fisica.py` | atmosfera padrão, campo de vento, simulador RK4 vetorizado para Monte Carlo |
+| `validacao.py` | hindcast de Brasília (4 métodos) e erro × antecedência (previsões GFS de 24 a 120 h) |
+| `validacao_brasil.py` | hindcast nacional, vento da sonda × GFS por camada, calibração da cobertura do Monte Carlo |
+| `ml.py` | correção do vento (Ridge, Random Forest, Gradient Boosting, MLP) com validação cruzada temporal |
+| `climatologia.py` | Monte Carlo diário 2015–2025 a partir da FCTE, série temporal e índice QBO |
+| `risco.py` | ESA WorldCover + Copernicus DEM (COG), população Kontur, aeródromos → hexágonos H3, GeoParquet, DuckDB |
+| `previsao.py` | previsão dos próximos 3 dias com σ por antecedência e indicadores de risco |
+| `graficos.py`, `site.py` | figuras, mapas folium e páginas Quarto (`relatorio/`) |
+| `pipeline.py` | roda tudo na ordem, com cache |
 
 ## Como reproduzir
 
-Requisitos: [uv](https://docs.astral.sh/uv/) (instala o Python e as dependências). Nenhuma chave de API é necessária.
+Requisitos: [uv](https://docs.astral.sh/uv/). Nenhuma chave de API é necessária.
 
 ```bash
 git clone https://github.com/lizestrela/strato-bsb && cd strato-bsb
 uv sync
-uv run python -m strato_bsb.dados sondehub     # voos recentes de Brasília (API SondeHub)
-uv run python -m strato_bsb.dados gfs          # análises GFS (NOAA, AWS Open Data) para a validação
-uv run python -m strato_bsb.dados era5 2025    # vento ERA5 diário às 12 UTC (ARCO-ERA5, Google Cloud)
-uv run python -m strato_bsb.voos               # limpeza e segmentação dos voos
-uv run python -m strato_bsb.validacao          # hindcast e métricas
-uv run python -m strato_bsb.climatologia       # mapas mensais (Monte Carlo)
-uv run python -m strato_bsb.previsao           # previsão dos próximos 3 dias
-uv run python -m strato_bsb.graficos           # figuras e mapa interativo
-uv run python -m strato_bsb.site               # gera o site em site/
-uv run pytest -q                               # testes da física
+uv run python -m strato_bsb.pipeline          # dados → validação → ML → climatologia → risco → figuras → páginas
+uv run quarto render relatorio                # site estático em site/ (Quarto vem como dependência de desenvolvimento)
+uv run pytest -q                              # testes
 ```
 
-Os dados brutos ficam em `data/` (fora do Git). O download do ERA5 lê só os blocos necessários do Zarr na nuvem e recorta a região do DF.
+Só as figuras e o site, a partir dos resultados já versionados: `uv run python -m strato_bsb.pipeline figuras`.
+Os dados brutos ficam em `data/` (fora do Git). O pipeline completo leva ~3 h numa máquina de 2 núcleos (a maior parte é o
+download do ERA5).
 
-## Manutenção
+## Automação
 
-- A previsão diária roda sozinha (`previsao.yml`, 07:13 de Brasília) e pode ser disparada à mão em *Actions → previsao → Run workflow*.
-- Parâmetros do sítio e do balão: `SITIOS` e `BALAO` em `src/strato_bsb/climatologia.py` (ajuste com os dados reais do balão do Distrito Espacial).
-- Para atualizar a validação com voos mais recentes, rode de novo `dados sondehub`, `dados gfs`, `voos` e `validacao`.
+- `ci.yml`: ruff + pytest a cada push.
+- `previsao.yml`: todo dia às 07:13 de Brasília baixa o GFS, roda a previsão, faz commit e publica o site.
+- `pages.yml`: renderiza o Quarto e publica no GitHub Pages quando `relatorio/` ou `results/` mudam.
 
 ## Limitações
 
-- A API pública do SondeHub oferece apenas os voos dos últimos dias (o arquivo histórico deixou de aceitar acesso anônimo), então a validação cobre uma semana de voos.
-- Altitude dos níveis do ERA5 pela atmosfera padrão; terreno com altitude constante (~1.050 m); parâmetros do balão educacional assumidos.
-- Radiossondas e o balão do Distrito Espacial têm massa, balão e paraquedas diferentes.
+- O arquivo histórico do SondeHub (S3) deixou de aceitar acesso anônimo; a validação GNSS usa os voos disponíveis na API
+  (22/11–01/12/2026). O volume histórico vem do IGRA (perfis de vento, sem posição).
+- O ERA5 assimila as mesmas radiossondas; o teste independente do ML é o GFS de 48 h.
+- Parâmetros do balão do Distrito Espacial assumidos (`BALAO` em `climatologia.py`); ajuste com os voos reais.
+- O índice de risco é simples e auditável, não uma análise de segurança.
 
-> **Aviso:** ferramenta acadêmica de planejamento. Não substitui as autorizações e coordenações exigidas pelo DECEA para lançamento de balões livres não tripulados nem a análise de segurança da missão.
+> **Aviso:** ferramenta acadêmica de planejamento. Não substitui as autorizações e coordenações exigidas pelo DECEA para
+> lançamento de balões livres não tripulados nem a análise de segurança da missão.
 
 ## Licenças e atribuições
 
-Código sob licença MIT. Contém dados modificados do Copernicus Climate Change Service (ERA5). Telemetria de radiossondas da rede SondeHub sob CC BY-SA 2.0 (os resultados derivados publicados aqui herdam CC BY-SA). GFS: NOAA (domínio público). Mapas base © OpenStreetMap contributors.
+Código: MIT. ERA5: Copernicus Climate Change Service (dados modificados). Telemetria: SondeHub (CC BY-SA 2.0; resultados
+derivados herdam CC BY-SA). IGRA e GFS: NOAA (domínio público). ESA WorldCover 2021 (CC BY 4.0). Copernicus DEM GLO-30
+(© DLR/Airbus, licença Copernicus). Kontur Population (CC BY 4.0). OurAirports (domínio público). Mapas © OpenStreetMap.

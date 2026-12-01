@@ -52,7 +52,8 @@ def _recortar(df: pd.DataFrame) -> tuple[pd.DataFrame, bool]:
     return df, False
 
 
-def resumir_voo(df: pd.DataFrame, serial: str, h_solo_padrao: float = 1050.0) -> dict | None:
+def resumir_voo(df: pd.DataFrame, serial: str, h_solo_padrao: float = 1050.0, h_solo_fn=None) -> dict | None:
+    """Resume um voo. h_solo_fn(lat, lon) -> altitude do terreno (m); se ausente usa h_solo_padrao."""
     if len(df) < 200:
         return None
     df, pousou = _recortar(df)
@@ -82,7 +83,12 @@ def resumir_voo(df: pd.DataFrame, serial: str, h_solo_padrao: float = 1050.0) ->
             w0 = float(np.median(estimativas))
     ult = df.iloc[-1]
     alt_ult = float(ult["alt"])
-    h_solo = alt_ult if pousou else h_solo_padrao
+    if pousou:
+        h_solo = alt_ult
+    elif h_solo_fn is not None:
+        h_solo = float(h_solo_fn(float(ult["lat"]), float(ult["lon"])))
+    else:
+        h_solo = h_solo_padrao
     pouso_lat, pouso_lon = float(ult["lat"]), float(ult["lon"])
     if tem_descida and not pousou and alt_ult > h_solo:
         # extrapola os últimos ~60 s de descida até o solo
@@ -110,21 +116,26 @@ def resumir_voo(df: pd.DataFrame, serial: str, h_solo_padrao: float = 1050.0) ->
     }
 
 
-def processar_todos() -> pd.DataFrame:
-    pasta = RAIZ / "data" / "sondehub"
+def processar_todos(origem: str = "sondehub", nome: str = "voos", h_solo_fn=None) -> pd.DataFrame:
+    """Processa todos os arquivos de data/<origem>; grava data/processado/<nome>.parquet e a telemetria limpa."""
+    pasta = RAIZ / "data" / origem
+    saida = RAIZ / "data" / "processado" / ("telemetria" if nome == "voos" else f"telemetria_{nome}")
+    saida.mkdir(parents=True, exist_ok=True)
     linhas = []
     for f in sorted(pasta.glob("*.json.gz")):
-        df = ler_telemetria(f)
-        r = resumir_voo(df, f.name.split(".")[0])
+        try:
+            df = ler_telemetria(f)
+        except (ValueError, KeyError):
+            continue
+        if df.empty:
+            continue
+        r = resumir_voo(df, f.name.split(".")[0], h_solo_fn=h_solo_fn)
         if r:
             dfr = r.pop("_df")
             linhas.append(r)
-            saida = RAIZ / "data" / "processado" / "telemetria"
-            saida.mkdir(parents=True, exist_ok=True)
             dfr.to_parquet(saida / f"{r['serial']}.parquet")
     voos = pd.DataFrame(linhas).sort_values("lancamento_utc").reset_index(drop=True)
-    (RAIZ / "data" / "processado").mkdir(parents=True, exist_ok=True)
-    voos.to_parquet(RAIZ / "data" / "processado" / "voos.parquet")
+    voos.to_parquet(RAIZ / "data" / "processado" / f"{nome}.parquet")
     return voos
 
 

@@ -1,75 +1,92 @@
-# Roteiro de fala: StratoBSB (6 minutos)
+# Roteiro de fala: StratoBSB (6 a 7 minutos)
 
-Ritmo: cerca de 130 palavras por minuto. Os tempos entre colchetes são acumulados. Os números vêm de `results/` (versão de 01/12/2026).
-
----
-
-**Slide 1: Título** [0:00–0:20]
-
-Boa noite. Eu sou a Liz, estudante de Engenharia Aeroespacial na UnB e parte do Distrito Espacial, o projeto de balões estratosféricos do LASE com a AEB. Meu projeto final se chama StratoBSB e responde uma pergunta bem concreta: onde o balão vai cair?
-
-**Slide 2: Problema e objetivo** [0:20–1:05]
-
-No Distrito Espacial, estudantes e escolas do DF mandam experimentos para a estratosfera. O balão sobe até uns 30 km, estoura e desce de paraquedas. Nesse caminho, a carga viaja dezenas de quilômetros, levada por ventos que mudam de direção conforme a altitude.
-
-Saber antes onde ela vai cair é uma questão de segurança, porque temos cidades, o Lago Paranoá e o Aeroporto de Brasília por perto. Também é uma questão de recuperar a carga e de planejar a autorização junto ao DECEA.
-
-O meu objetivo foi construir um simulador físico de voo, alimentado por dados de vento, validado com voos reais, que entregue três coisas: o pouso provável de um lançamento, mapas mensais de onde os balões caem e uma previsão que se atualiza sozinha todo dia.
-
-**Slide 3: ODS** [1:05–1:30]
-
-O projeto conversa com quatro ODS. O 9, porque balões são a porta de entrada mais barata para a capacidade espacial. O 4, porque apoia um projeto educacional com escolas. O 11, porque ajuda a evitar pousos em cidades, na água e perto do aeroporto. E o 17, porque tudo é feito com dados abertos e com a parceria UnB, AEB e PNUD.
-
-**Slide 4: Dados** [1:30–2:05]
-
-Usei três fontes abertas. A primeira são as radiossondas lançadas duas vezes por dia do Aeroporto de Brasília: são balões meteorológicos com GPS, e a rede SondeHub guarda a trajetória de cada um, segundo a segundo. Usei 19 voos reais, de 22 de novembro até hoje.
-
-A segunda é o ERA5, a reanálise do Copernicus: vento em 37 níveis de pressão, do chão até a estratosfera, para todos os dias de 2025.
-
-A terceira é o GFS da NOAA, que traz análises para validar e previsões para o produto diário. O ERA5 entrega o vento em componentes u e v, e eu calculo a velocidade e a direção a partir delas, como o professor sugeriu.
-
-**Slide 5: Metodologia** [2:05–2:50]
-
-O fluxo é este. Primeiro limpo a telemetria: tiro pontos duplicados, saltos impossíveis e o trecho em que a sonda já está no chão.
-
-Depois vem a física. O balão acompanha o vento na horizontal; na vertical, sobe a uma taxa constante, estoura numa altitude-alvo e desce com a velocidade aumentando quando o ar fica mais rarefeito. Integro isso com Runge-Kutta de quarta ordem, com passo de 10 segundos, e o vento é interpolado em latitude, longitude e altitude.
-
-Para validar, cada voo real é simulado com os parâmetros medidos na própria telemetria. Para os mapas, uso Monte Carlo: milhares de simulações com variações no balão e no vento. O código tem testes automáticos da física.
-
-**Slide 6: Resultado 1, validação** [2:50–3:35]
-
-Este é o resultado principal. Em cinza estão as trajetórias reais; em laranja, as simuladas. O erro mediano no ponto de pouso foi de 6,2 km, para balões que se deslocaram em média uns 19 km. Em 9 de cada 10 voos o erro ficou abaixo de 11 km.
-
-Para comparar, se eu simplesmente repetisse a deriva média dos outros voos, o erro seria de 18 km. O simulador erra 66% menos.
-
-**Slide 7: Comparação de abordagens** [3:35–4:15]
-
-Também testei alternativas. Se eu corto o vento acima de 20 km de altitude, o erro sobe para 9,4 km: a estratosfera importa.
-
-Testei também usar o vento médio do mês, que reduz muito o custo de cálculo. O resultado piorou bastante: 32 km de erro. A média apaga os dias de vento forte, e o regime de ventos na estratosfera muda de um ano para outro. Por isso o produto usa o vento do dia.
-
-**Slide 8: Resultado 2, mapas mensais** [4:15–4:55]
-
-Com o ERA5 de 2025, simulei 40 lançamentos por dia a partir da FCTE, no Gama, às 9h: quase 15 mil trajetórias. A distância mediana de pouso vai de 32 km em outubro a 66 km em junho.
-
-O padrão é claro. No verão, o balão cai a oeste, porque a estratosfera tem vento de leste. No inverno, cai a leste, por causa do jato de oeste na alta troposfera. Em outubro e novembro esses ventos se compensam e ele cai mais perto. Isso ajuda o Distrito Espacial a escolher a melhor janela de lançamento.
-
-**Slide 9: Resultado 3, previsão diária** [4:55–5:30]
-
-E o produto operacional. Todo dia, um workflow no GitHub baixa a previsão mais nova da NOAA, roda 300 simulações para um lançamento da FCTE nos próximos três dias e atualiza o site com as áreas de 50% e 90% de chance de pouso. Para amanhã às 9h, por exemplo, o pouso previsto fica a uns 44 km, ao norte. Tudo funciona sem servidor e sem chave de API, com código aberto.
-
-**Slide 10: Conclusão** [5:30–6:00]
-
-Para concluir: uma física simples, com o vento do dia em todos os níveis até a estratosfera, previu o pouso de voos reais com erro de cerca de 6 km. Médias e regras de dedo erram de três a cinco vezes mais.
-
-As limitações: a validação cobre só uma semana de voos, porque o arquivo histórico do SondeHub deixou de ser público, e os parâmetros do balão educacional ainda são estimados. Os próximos passos são usar os voos reais do Distrito Espacial e treinar uma correção por machine learning quando houver mais voos.
-
-O site e o código estão no QR code. Obrigada!
+Ritmo de ~130 palavras por minuto. Os tempos entre colchetes são acumulados. Números da versão revisada de 01/12/2026
+(arquivos em `results/`). Slides 12 a 17 são reserva, para perguntas.
 
 ---
 
-## Dicas para a apresentação
+**Slide 1 — Título** [0:00–0:20]
 
-- Abra antes o site `https://lizestrela.github.io/strato-bsb/`, para mostrar o mapa interativo se sobrar tempo ou se a banca pedir.
-- Se o tempo apertar, encurte o slide 5 (metodologia) e o slide 3 (ODS).
-- Os slides 11 e 12 são de reserva, para responder perguntas sobre o padrão do vento e sobre diário × mensal.
+Boa noite. Eu sou a Liz, estudante de Engenharia Aeroespacial na UnB e parte do Distrito Espacial, o projeto de balões
+estratosféricos do LASE com a AEB. Meu projeto final se chama StratoBSB e responde uma pergunta concreta: onde o balão vai
+cair — e quanto dá para confiar nessa resposta?
+
+**Slide 2 — Problema e objetivo** [0:20–1:00]
+
+No Distrito Espacial, estudantes e escolas mandam experimentos para a estratosfera. O balão sobe até uns 30 km, estoura e
+desce de paraquedas, e em duas ou três horas o vento leva a carga por dezenas de quilômetros. Saber antes onde ela cai decide
+a segurança — temos cidades, o Aeroporto de Brasília e dezenas de pistas na região —, a recuperação da carga e o dia do lançamento.
+
+O objetivo foi uma previsão aberta, diária e com incerteza confiável. A pergunta central é: quando eu digo "90% de chance de
+cair aqui dentro", isso acontece 90% das vezes?
+
+**Slide 3 — ODS e tecnologias espaciais** [1:00–1:25]
+
+O projeto conversa com o ODS 9, porque balões são o quase-espaço mais barato para testar cargas de satélite; o 4, pela
+educação; o 11, porque reduz o risco sobre áreas habitadas e aeródromos; e o 13, porque radiossondas alimentam a previsão do
+tempo. E usa tecnologia espacial de ponta a ponta: GNSS das sondas, Sentinel-1 e 2 pelo WorldCover, o DEM do Copernicus e
+reanálises que assimilam satélites.
+
+**Slide 4 — Dados** [1:25–2:05]
+
+Tudo aberto e lido direto da nuvem. Cento e cinco voos reais de radiossonda de doze sítios da América do Sul, com GPS a cada
+segundo, do SondeHub. Nove mil e trezentas radiossondagens oficiais de Brasília, desde 2013, do arquivo IGRA da NOAA. O ERA5 de
+2015 a 2026 em Zarr, lendo só o pedaço de cada dia. O GFS da NOAA em GRIB2, baixando só os bytes do vento. E, para o mapa de
+risco, cobertura do solo, relevo, população e aeródromos.
+
+**Slide 5 — Metodologia** [2:05–2:50]
+
+São quatro blocos. Primeiro, a física: o balão sobe a taxa constante, estoura e desce mais rápido onde o ar é rarefeito; na
+horizontal ele acompanha o vento, que eu interpolo em latitude, longitude e altitude e integro com Runge-Kutta de quarta ordem.
+Segundo, o Monte Carlo: trezentas simulações por lançamento com um ruído de vento — e esse ruído não é chutado, ele é
+calibrado com voos reais. Terceiro, machine learning: um modelo que aprende o erro do vento do modelo comparando com as
+radiossondas, com divisão temporal e validação cruzada em blocos de tempo, sempre contra baselines. Quarto, o SIG: os pousos
+viram hexágonos H3 cruzados com população, cobertura do solo e aeródromos.
+
+**Slide 6 — Resultado 1: validação nacional** [2:50–3:30]
+
+Simulei os 105 voos com o vento do GFS e comparei com onde cada sonda realmente estava. O erro mediano foi de 9,3 km, para
+balões que andaram em média 63 km. Isso é 66% menos erro que a persistência, que é repetir a deriva média do sítio. E o erro
+não cresce com a deriva: no Sul os balões andam mais de 100 km e o erro continua perto de 10. Em Brasília, com 19 voos
+acompanhados até o chão, o erro mediano foi de 6,2 km.
+
+**Slide 7 — Resultado 2: antecedência e calibração** [3:30–4:15]
+
+Mas ninguém decide um lançamento com o vento de agora: decide dias antes. Então simulei os voos de Brasília com previsões de
+um a cinco dias. O erro sobe de 8 km com um dia para 18 km com cinco. À direita está a calibração: com um ruído de 1 m/s,
+metade dos voos cai na região de 50% — exatamente o prometido —, e para a de 90% acertar é preciso 1,5 m/s. A previsão diária
+usa o ruído certo para cada antecedência, então a elipse de amanhã é menor que a de daqui a três dias, e as duas são honestas.
+
+**Slide 8 — Resultado 3: machine learning** [4:15–4:55]
+
+O ML tentou corrigir o vento da previsão de 48 horas do GFS, treinando em 2025 e testando em 2026. Comparei Ridge, Random
+Forest, Gradient Boosting e uma rede neural com dois baselines. A validação cruzada escolheu o Ridge, e o erro do vento caiu só
+uns 2%; na deriva, de 5,1 para 4,9 km. É um resultado pequeno, e eu acho ele importante: mostra que o erro que sobra no vento é
+aleatório. Então o caminho certo não é corrigir, é tratar como incerteza — que é o que o Monte Carlo calibrado faz.
+
+**Slide 9 — Resultado 4: quando lançar** [4:55–5:35]
+
+Com onze anos de ERA5 simulei 44 mil voos a partir da FCTE. No verão o balão cai a oeste, no inverno a leste, e a distância
+mediana vai de 30 a 67 km conforme o mês. Essa deriva muda de um ano para outro, acompanhando a Oscilação Quase-Bienal da
+estratosfera. Cruzando com o SIG: no ano, 18% dos pousos caem em área habitada e 14% a até 5 km de um aeródromo. Em outubro e
+novembro o balão cai mais perto, mas sobre a área urbana; janeiro, fevereiro e agosto têm o menor risco com boa recuperação.
+
+**Slide 10 — Produto** [5:35–6:05]
+
+Tudo isso vira um produto que roda sozinho. Todo dia às sete da manhã o GitHub Actions baixa o GFS mais recente, simula os
+próximos três dias com o ruído calibrado, calcula o risco do pouso e republica o site, feito em Quarto no GitHub Pages, com o
+relatório completo, mapas H3 e os dados em GeoParquet. Código aberto, testes automáticos a cada push e reprodução com um comando.
+
+**Slide 11 — Conclusão** [6:05–6:40]
+
+Para concluir: física simples e vento aberto preveem o pouso com uns 9 km de erro, validado em voos reais; e, mais importante,
+a incerteza é calibrada. O ML mostrou onde está o limite e o SIG transformou a previsão em decisão. As limitações: o histórico
+GNSS do SondeHub ficou fechado, então tenho dez dias de voos — o IGRA compensa no volume —, e os parâmetros do balão do
+Distrito Espacial ainda são assumidos. O próximo passo é validar com os nossos próprios voos. Obrigada!
+
+---
+
+### Dicas
+- Se o tempo apertar: no slide 4, cite só os números grandes (105 voos, 9.313 sondagens, 11 anos); no slide 9, pule a QBO.
+- Aponte para o QR code no slide 1 e no 11: a banca pode abrir o site durante a fala.
+- Se perguntarem sobre os voos de Brasília com pouso completo, vá para a reserva 12.

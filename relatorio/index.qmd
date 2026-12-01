@@ -1,0 +1,32 @@
+---
+title: "StratoBSB"
+subtitle: "Onde o balão vai cair? Previsão probabilística de pouso de balões estratosféricos no Distrito Federal, validada com radiossondas reais"
+toc: false
+---
+
+Balões estratosféricos sobem a cerca de 30 km, estouram e descem de paraquedas, derivando dezenas de
+quilômetros com o vento. O **StratoBSB** responde, com incerteza calibrada, a três perguntas do
+[Distrito Espacial](https://www.unb.br) (LASE/UnB + AEB): *onde o balão vai cair amanhã*, *em que época do ano
+é mais seguro lançar* e *quão confiável é essa previsão*.
+
+::: {.destaques}
+<div><b>9,3 km</b><span>erro mediano de pouso em 105 voos reais de 12 sítios (deriva típica de 63 km)</span></div>
+<div><b>9.313</b><span>radiossondagens oficiais de Brasília (2013–2026) usadas para medir e corrigir o erro do vento</span></div>
+<div><b>8,0→18,1 km</b><span>erro da previsão de 1 a 5 dias de antecedência</span></div>
+<div><b>11</b><span>anos de ERA5 na climatologia (44.300 pousos simulados)</span></div>
+:::
+
+
+**Comece por aqui:** a [previsão de hoje](previsao.qmd) (atualizada todo dia pelo GitHub Actions), o
+[relatório completo](relatorio.qmd), os [mapas interativos](mapas.qmd) e os [slides](slides/index.html).
+
+![Previsão mais recente para lançamentos da UnB/FCTE Gama](figuras/previsao.png){width=70%}
+
+::: {.callout-note}
+## Como foi feito, em uma frase
+Um simulador físico (subida, estouro e descida com Runge-Kutta 4) alimentado pelo vento do GFS e do ERA5,
+validado contra trajetórias GNSS reais do SondeHub, com incerteza calibrada por Monte Carlo, correção
+estatística do vento treinada com radiossondas (IGRA) e uma camada SIG de risco em hexágonos H3.
+:::
+
+Ferramenta acadêmica de planejamento. Não substitui as autorizações e coordenações exigidas pelo DECEA para lançamento de balões livres não tripulados nem a análise de segurança da missão.

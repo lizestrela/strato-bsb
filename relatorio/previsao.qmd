@@ -1,0 +1,23 @@
+---
+title: "Previsão de pouso — lançamentos da UnB/FCTE Gama"
+toc: false
+---
+
+**Ciclo GFS:** 2026-12-01 12:00 UTC · **gerado em:** 01/12/2026 20:38 UTC ·
+300 simulações por lançamento · atualizado todo dia às 07h13 (Brasília) pelo GitHub Actions.
+
+| Lançamento | Antecedência | Distância mediana | Rumo do pouso | σ calibrado | Área habitada | ≤ 5 km de aeródromo | Recuperação |
+|---|---|---|---|---|---|---|---|
+| 02/12 às 09h | 24 h | 42 km | 353° | 1,0 m/s | 9,3% | 0,3% | 0,59 |
+| 03/12 às 09h | 48 h | 32 km | 308° | 1,5 m/s | 27,7% | 14,7% | 0,55 |
+| 04/12 às 09h | 72 h | 25 km | 294° | 1,5 m/s | 23,7% | 12,3% | 0,55 |
+
+<iframe class="mapa" src="mapas/previsao_mapa.html"></iframe>
+
+Elipse cheia: 50% dos pousos; contorno externo: 90%. O ruído de vento σ cresce com a antecedência, como medido na
+[validação](relatorio.qmd#erro-em-função-da-antecedência). Balão assumido: subida 5,0 ± 0,7 m/s,
+estouro 28 ± 2,5 km, descida 5,5 m/s ao nível do mar.
+
+::: {.callout-warning}
+Ferramenta acadêmica de planejamento. Não substitui as autorizações e coordenações exigidas pelo DECEA para lançamento de balões livres não tripulados nem a análise de segurança da missão.
+:::

@@ -1,8 +1,9 @@
 name: pages
+# Renderiza o site Quarto (relatorio/ → site/) e publica no GitHub Pages.
 on:
   push:
     branches: [main]
-    paths: ["site/**", ".github/workflows/pages.yml"]
+    paths: ["relatorio/**", "results/**", "src/strato_bsb/site.py", ".github/workflows/pages.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,6 +20,12 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - name: Gerar páginas a partir dos resultados
+        run: uv run python -c "from strato_bsb import site; site.gerar()"
+      - name: Renderizar com Quarto
+        run: uv run quarto render relatorio
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

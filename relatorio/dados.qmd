@@ -1,0 +1,48 @@
+---
+title: "Dados e código"
+---
+
+## Reproduzir
+
+```bash
+git clone https://github.com/lizestrela/strato-bsb && cd strato-bsb
+uv sync                                   # ambiente (Python 3.12)
+uv run python -m strato_bsb.pipeline      # tudo: dados → validação → ML → climatologia → risco → figuras
+uv run quarto render relatorio            # site estático em site/
+uv run pytest -q                          # testes da física
+```
+
+Etapas isoladas: `python -m strato_bsb.dados gfs`, `python -m strato_bsb.igra`, `python -m strato_bsb.validacao`,
+`python -m strato_bsb.validacao_brasil`, `python -m strato_bsb.ml gfs`, `python -m strato_bsb.climatologia multianual`,
+`python -m strato_bsb.risco camadas`, `python -m strato_bsb.previsao`.
+
+## Arquivos de resultado (no repositório)
+
+| Arquivo | Conteúdo |
+|---|---|
+| `results/validacao/validacao_voos.csv` | 19 voos de Brasília: pouso observado, simulado e erros por método |
+| `results/validacao/erro_antecedencia.csv` | erro por voo e antecedência (0–120 h) e confiança Monte Carlo |
+| `results/validacao_brasil/validacao_voos.csv` | 105 voos da América do Sul: sítio, região, deriva, erro |
+| `results/validacao_brasil/vento_sonda_vs_gfs.parquet` | vento medido pela sonda × GFS (u, v, altitude) |
+| `results/ml/*/metricas.json` | métricas, hiperparâmetros, importância das variáveis |
+| `results/climatologia/serie_deriva_mensal.csv` | deriva média por mês e ano + índice QBO |
+| `results/risco/risco_h3.parquet` | **GeoParquet** dos hexágonos H3 com probabilidade, exposição, risco e recuperação |
+| `results/previsao/ultima.json` | previsão mais recente (atualizada pelo GitHub Actions) |
+
+## Consulta com DuckDB (GeoParquet)
+
+```python
+import duckdb
+duckdb.sql("""
+  SELECT h3, round(p_ano*100, 2) AS p_pouso_pct, round(frac_urbano, 2) AS urbano,
+         round(populacao) AS hab, perto_aerodromo, round(risco, 3) AS risco
+  FROM 'results/risco/risco_h3.parquet' ORDER BY risco DESC LIMIT 10""")
+```
+
+## Dicionário rápido
+
+- **deriva**: distância entre o lançamento e o pouso (km).
+- **erro de pouso**: distância entre o pouso previsto e o observado (km).
+- **σ (ruído de vento)**: desvio-padrão da perturbação de vento do Monte Carlo, calibrado com voos reais.
+- **cobertura**: fração de voos reais dentro da região de 50% ou 90% prevista.
+- **MOS**: correção estatística da saída de um modelo numérico com observações.

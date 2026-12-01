@@ -11,9 +11,28 @@ from .fisica import CampoVento, isa_altitude
 RAIZ = Path(__file__).resolve().parents[2]
 
 
-def campo_gfs(ciclo: dt.datetime) -> CampoVento:
-    d = np.load(RAIZ / "data" / "gfs" / f"gfs_{ciclo:%Y%m%d%H}.npz")
+def campo_gfs(ciclo: dt.datetime, pasta: str = "gfs", fhora: int = 0) -> CampoVento:
+    """Campo GFS salvo por dados.py. pasta: 'gfs' (caixa do DF) ou 'gfs_brasil'; fhora: antecedência (h)."""
+    nome = f"gfs_{ciclo:%Y%m%d%H}.npz" if fhora == 0 else f"gfs_{ciclo:%Y%m%d%H}_f{fhora:03d}.npz"
+    d = np.load(RAIZ / "data" / pasta / nome)
     return CampoVento(d["lat"].astype(float), d["lon"].astype(float), d["gh"].astype(float), d["u"].astype(float), d["v"].astype(float))
+
+
+def orografia(pasta: str = "gfs_brasil"):
+    """Função (lat, lon) -> altitude do terreno (m) a partir da orografia do GFS (0,25°), interpolação bilinear."""
+    from scipy.interpolate import RegularGridInterpolator
+
+    arq = min((RAIZ / "data" / pasta).glob("gfs_*.npz"))
+    d = np.load(arq)
+    lat, lon, z = d["lat"].astype(float), d["lon"].astype(float), d["orog"].astype(float)
+    if lat[0] > lat[-1]:
+        lat, z = lat[::-1], z[::-1]
+    f = RegularGridInterpolator((lat, lon), z, bounds_error=False, fill_value=None)
+
+    def h(la, lo):
+        return float(f([[la, lo]])[0])
+
+    return h
 
 
 def ciclo_mais_proximo(t: dt.datetime, horas=(0, 12)) -> dt.datetime:

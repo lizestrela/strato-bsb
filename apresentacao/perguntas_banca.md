@@ -1,57 +1,96 @@
 # Perguntas prováveis da banca, com respostas
 
-Organizadas pelos 6 critérios de avaliação. Os números vêm de `results/`.
+Organizadas pelos 6 critérios de avaliação (0–10 cada). Números da versão revisada (01/12/2026), em `results/`.
 
 ## 1. Novidade e originalidade
 
-**Já existem preditores de balão. O que o seu tem de diferente?**
-Os preditores conhecidos, como o do SondeHub (Tawhiri, do CUSF), fazem uma única previsão determinística a partir do GFS. O StratoBSB acrescenta três coisas: a validação com voos reais de Brasília, com o erro medido (6,2 km de mediana); mapas mensais de probabilidade de pouso feitos com quase 15 mil simulações sobre o ERA5; e a comparação explícita entre vento diário e vento médio. Além disso, é aberto, roda sozinho todo dia e foi pensado para o DF e para o Distrito Espacial.
+**Já existem preditores de balão (Tawhiri/SondeHub, ASTRA). O que o seu tem de diferente?**
+Os preditores públicos dão uma trajetória determinística. O StratoBSB (1) mede o erro em 105 voos reais de 12 sítios e por
+antecedência (1 a 5 dias); (2) **calibra** a incerteza: as regiões de 50%/90% foram testadas contra voos reais; (3) usa 9.313
+radiossondagens de Brasília para medir e tentar corrigir o erro do vento com ML; (4) transforma a nuvem de pousos em risco
+(população, área urbana, aeródromos) e recuperação, por mês, em hexágonos H3. E roda sozinho todo dia.
 
 **Dá para usar em outro lugar?**
-Sim. Basta trocar o sítio de lançamento e a estação de radiossondagem. ERA5, GFS e SondeHub cobrem o mundo inteiro.
+Sim: o sítio é um parâmetro, e GFS, ERA5, SondeHub e IGRA são globais. A validação já cobre do Norte ao Sul e Buenos Aires.
 
 ## 2. Aspectos técnicos
 
-**Por que um simulador físico e não só machine learning?**
-Com poucos voos disponíveis, um modelo puramente de dados não teria com o que aprender, e a física já explica a maior parte da trajetória. O ML entra depois, para corrigir o erro que sobra, quando houver mais voos. Com só 19 voos, treinar ML agora não seria honesto.
+**Qual é o modelo de ML, exatamente?**
+Regressão do resíduo do vento (sonda − modelo), componentes u e v, por nível. Variáveis: ln p, u/v/velocidade do modelo no
+nível, u/v um degrau acima e abaixo, cisalhamento e mês (seno/cosseno). Modelos: Ridge, Random Forest, HistGradientBoosting e
+MLP, contra dois baselines (sem correção; viés médio por camada). É a abordagem MOS clássica (Glahn & Lowry, 1972).
 
-**Quais alternativas você testou?**
-Quatro: o vento do dia em todos os níveis (6,2 km de erro), o vento cortado em 50 hPa, ou seja, sem a estratosfera (9,4 km), a persistência da deriva média (18,3 km) e o vento médio mensal do ERA5 (32,4 km).
+**Como foi a divisão treino/teste e a validação cruzada?**
+Temporal, sem vazamento: GFS 48 h treina em 2025 e testa em 2026; ERA5 treina 2015–2024 e testa 2025–26. Hiperparâmetros por
+GridSearch com validação cruzada *forward chaining* em blocos de tempo (trimestres / anos). Depois re-treino com todo o treino
+e uma única avaliação no teste. O modelo final é escolhido pelo RMSE da validação cruzada, não do teste.
+
+**O ML melhorou pouco. Isso não é um problema?**
+É um resultado. O RMSE do vento GFS 48 h caiu de 5,76 para 5,65 m/s e o erro da deriva na subida de 5,1 para 4,9 km. As variáveis
+importantes são o próprio vento do modelo e o contexto vertical; mês e altitude quase não ajudam. Ou seja: o erro restante é
+aleatório, e o tratamento certo é incerteza calibrada no Monte Carlo, que é o que a previsão usa. O intervalo quantílico de 80%
+cobriu ~70% no teste — sinal de mudança de regime entre 2025 e 2026 (*data drift*), outra razão para não confiar só no ML.
+
+**Por que não deep learning?**
+Problema tabular, ~12 variáveis e dezenas de milhares de amostras: árvores e modelos lineares são adequados. A MLP entrou como
+comparação e foi a pior no teste.
 
 **Como você sabe que a física está certa?**
-Há testes automáticos que rodam a cada push. Com vento nulo, o balão pousa no ponto de lançamento. Com vento constante, o deslocamento é igual ao vento vezes o tempo de voo, com erro abaixo de 1%. Reduzir o passo de integração não muda o resultado. As conversões entre u, v, velocidade e direção também são testadas.
+Testes automáticos no CI: vento nulo → pousa no lançamento; vento constante → deslocamento = vento × tempo; convergência do passo
+de integração; conversões u/v ↔ velocidade/direção; validação cruzada sem vazamento; cobertura do Monte Carlo. E, acima de tudo,
+a validação contra 105 voos reais.
 
-## 3. Apresentação e domínio do projeto
+**O que é a "calibração" do Monte Carlo?**
+Cada simulação recebe um erro de vento sorteado com desvio σ. Para cada voo real calculo em que "nível de confiança" ele caiu
+(distância de Mahalanobis à nuvem). Se o modelo é honesto, 50% dos voos caem dentro da região de 50% e 90% na de 90%. Com vento
+de análise isso acontece com σ ≈ 1 a 1,5 m/s; com previsão de 5 dias, σ ≈ 2 m/s.
 
-**Por que o vento médio mensal foi tão ruim?**
-A média cancela ventos de direções opostas e apaga os dias de vento forte, então a nuvem de pousos encolhe artificialmente: o raio que contém 90% dos pousos cai de cerca de 67 km para 38 km. Além disso, usei novembro de 2025 para prever voos de novembro de 2026, e o regime de ventos da estratosfera muda de um ano para outro (oscilação quase bienal).
+**Por que cortar o vento em 50 hPa piora?**
+Porque o balão passa ~40% do tempo acima de 20 km, onde o vento muda de direção (ventos de leste no verão). Em Brasília o erro sobe
+de 6,2 para 9,4 km sem a estratosfera.
 
-**Por que GFS na validação e ERA5 nos mapas?**
-O ERA5 fica disponível com alguns dias de atraso e só cobria até 23/11. Os voos validados são de 22/11 a 01/12, então usei a análise do GFS do mesmo horário. Para a climatologia de um ano inteiro, o ERA5 é a referência.
+**E o vento médio mensal que o professor sugeriu?**
+Testei: com o vento médio do mês o erro de pouso vai a 32 km (5 vezes mais), porque a média apaga os dias de vento forte e a
+variação entre anos (QBO). O vento médio é útil para entender o regime; para prever, precisa do vento do dia. A climatologia usa
+o vento de cada dia (ERA5 12 UTC), e não a média.
+
+## 3. Apresentação e domínio
+
+**Qual a principal fonte de erro?**
+O vento do modelo, sobretudo na corrente de jato (12–17 km) e acima de 24 km (figura "Onde o vento do modelo erra"), e a
+antecedência da previsão. Os parâmetros do balão (taxa de subida, estouro) vêm em segundo lugar.
+
+**Por que o hindcast usa o "último ponto observado" nos voos do Brasil?**
+Muitas sondas perdem sinal a alguns km de altitude na descida. Simulo até a mesma altitude do último quadro recebido e comparo ali:
+nenhuma extrapolação entra no erro.
 
 ## 4. Relação com tecnologias espaciais
 
-**Onde está a tecnologia espacial?**
-Em três lugares. A posição dos balões vem de GNSS. O vento vem de reanálise e de previsão numérica, que assimilam dados de satélites meteorológicos. E o produto é para missões de balão estratosférico, que testam cargas úteis e tecnologia espacial a baixo custo.
-
-**A escala é adequada?**
-Sim. É regional (o DF e uns 100 km em volta), que é exatamente a escala de deriva de um balão. A grade de 0,25° do ERA5 e do GFS (~28 km) é compatível com derivas de dezenas de quilômetros.
+GNSS das radiossondas; ESA WorldCover (Sentinel-1/2); Copernicus DEM (TanDEM-X); ERA5 e GFS assimilam dados de satélite; H3; e o
+objetivo é dar suporte a missões de quase-espaço do Distrito Espacial (UnB + AEB), plataforma de teste de cargas de satélite.
 
 ## 5. Implementação e disponibilização
 
-**Está funcionando?**
-Sim. O site está publicado no GitHub Pages. O CI roda lint e testes a cada push. Um workflow agendado baixa todo dia a previsão do GFS, recalcula os próximos 3 lançamentos e republica o site, sem servidor e sem chave de API.
+**Como o site se atualiza?**
+`previsao.yml` roda todo dia às 07h13 de Brasília: baixa o ciclo GFS, simula 300 lançamentos para os 3 dias seguintes com σ
+calibrado por antecedência, calcula o risco em H3, faz commit do resultado e renderiza o site Quarto no GitHub Pages.
+`ci.yml` roda ruff e pytest em cada push. Sem servidor e sem chave de API.
 
-**Como alguém mantém ou atualiza?**
-O README tem um comando para cada etapa (baixar dados, validar, gerar mapas e o site). Os parâmetros do sítio e do balão ficam num único lugar do código (`SITIOS` e `BALAO` em `climatologia.py`).
+**Dá para reproduzir?**
+`uv sync` e `uv run python -m strato_bsb.pipeline`, depois `uv run quarto render relatorio`. Cada etapa também roda isolada.
+Resultados derivados (GeoParquet dos hexágonos, tabelas de validação, métricas do ML) estão no repositório.
 
 ## 6. Viabilidade
 
-**Quais são as limitações?**
-A validação tem só uma semana de voos, porque o arquivo histórico do SondeHub deixou de aceitar acesso público. Os parâmetros do balão educacional foram assumidos. O terreno tem altitude constante. E radiossonda não é o mesmo balão do Distrito Espacial (massa, balão e paraquedas são diferentes).
+**Isso serve na prática para o Distrito Espacial?**
+Sim: a equipe abre o site, vê a elipse de 90% e os indicadores de risco para os próximos 3 dias e escolhe o dia e, pela
+climatologia, o mês (jan, fev e ago têm menor risco com boa recuperação). Cada voo da equipe vira dado novo de validação.
 
-**Quem usaria isso de verdade?**
-O próprio Distrito Espacial, para escolher datas e preparar a equipe de recuperação, além de outros grupos de balões educacionais e de pesquisa. A ferramenta não substitui a autorização do DECEA: ela ajuda a preparar o pedido e a análise de segurança.
+**E a regulação?**
+A ferramenta não substitui as autorizações do DECEA para balões livres não tripulados; ela ajuda a preparar o pedido (área provável
+de pouso) e a análise de risco.
 
-**Quais são os próximos passos?**
-Incluir os voos reais do Distrito Espacial; treinar a correção por ML com intervalos de incerteza calibrados quando houver mais voos; adicionar camadas de risco (população, água, aeródromos) e de facilidade de recuperação (distância a estradas); e criar uma interface para escolher a data e o local do lançamento.
+**Limitações?**
+Histórico GNSS do SondeHub fechado ao público (10 dias de voos; o IGRA cobre o volume); ERA5 assimila as próprias radiossondas;
+parâmetros do balão do Distrito Espacial assumidos; índice de risco simples. Próximos passos: conjunto GEFS, voos próprios,
+dataset no Hugging Face/Zenodo.

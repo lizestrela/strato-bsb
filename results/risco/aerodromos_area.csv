@@ -1,0 +1,143 @@
+ident,type,name,latitude_deg,longitude_deg
+BR-0016,small_airport,Alexânia Municipal Airport,-16.06185,-48.5294
+BR-0059,small_airport,Anicuns Airport,-16.4468,-49.9711
+BR-0126,small_airport,San Antonio Airport,-16.547606,-50.418487
+BR-0133,small_airport,Itaberaí Go Airport,-16.023533,-49.76983
+BR-0134,small_airport,Sanclerlândia Airport,-16.208928,-50.336632
+BR-0135,small_airport,Cidade de Goiás Airport,-15.920225,-50.193045
+BR-0136,small_airport,Itapuranga Airport,-15.545172,-49.944283
+BR-0137,small_airport,Uruana Airport,-15.520599,-49.690334
+BR-0138,small_airport,Morro Agudo de Goiás Airport,-15.332789,-50.046968
+BR-0172,small_airport,Fazenda Gleba da Barra Airport,-17.014176,-46.073434
+BR-0173,small_airport,Canabrava Airstrip,-17.085435,-45.881673
+BR-0226,small_airport,Arinos Airstrip,-15.890444,-46.099357
+BR-0227,small_airport,Fazenda Panambi Airstrip,-15.823305,-46.465488
+BR-0233,small_airport,Trajanópolis Airstrip,-15.255545,-48.277789
+BR-0234,small_airport,Jalles Machado Airstrip,-15.083994,-49.294977
+BR-0235,small_airport,Juscelândia Airstrip,-15.117624,-49.31236
+BR-0297,small_airport,Cidade Eclética Airstrip,-15.867516,-48.338193
+BR-0301,small_airport,Fazenda Uvá Airport,-15.848721,-50.428838
+BR-0401,small_airport,Centro Brasileiro de Aviação Agrícola Experimental e Recreativo (CBAAER) Airport,-15.773333,-47.702816
+BR-0422,small_airport,Aerorancho Airport,-15.68184,-47.769018
+BR-0577,small_airport,COOPA-DF Airport,-16.014444,-47.558056
+BR-0586,small_airport,Fazenda Ouro Verde Airport,-16.594886,-47.291674
+BR-0607,small_airport,Toca Airport,-16.4625,-49.228333
+BR-0631,small_airport,Fazenda Bela Vista Airport,-17.153917,-50.014445
+BR-0694,small_airport,Fazenda Limeira Airport,-16.867921,-50.410767
+BR-0699,small_airport,Fazenda Agrorosso Airport,-16.928677,-48.682292
+BR-0724,small_airport,Condomínio Liberty Airport,-16.449075,-49.012169
+BR-0741,small_airport,Embaixador Airport,-16.822931,-49.044014
+BR-0807,small_airport,Fazenda Cachoeira do Bambuzal Airport,-15.931687,-49.678005
+BR-0834,small_airport,Fazenda São Pedro Airport,-16.799457,-46.744627
+BR-0867,small_airport,Rumenos Sarkis Simão Airport,-15.138302,-48.242565
+BR-0957,small_airport,Asas do Ar Airport,-15.610075,-47.574037
+BR-1119,small_airport,Fazenda Sorriso Airport,-16.164546,-50.138505
+BR-1121,small_airport,Fazenda São Francisco Airport,-15.854633,-49.244362
+BR-1131,small_airport,Comandante Zequinha / Grand Lake Airport,-16.671783,-48.010262
+BR-1135,small_airport,Santa Maria Airport,-14.802849,-46.656978
+BR-1136,small_airport,Fazenda Futura Airport,-16.946814,-46.194618
+BR-1224,small_airport,Aero Roça Airport,-16.53975,-47.83727
+BR-1299,small_airport,Fazenda ABC Airport,-15.373881,-46.331303
+BR-1300,small_airport,Fazenda Santa Cruz Airport,-15.372045,-48.206596
+BR-1313,small_airport,Maicom Manica Airport,-16.644909,-47.107984
+BR-1375,small_airport,Hilário Grandi Airport,-16.542942,-47.175992
+BR-1605,small_airport,Fazenda São João do Monge Airstrip,-14.883889,-47.641389
+BR-1672,small_airport,E-AR Airport,-15.700361,-47.737323
+BR-1718,small_airport,Fazenda Buriti 10 Airport,-16.902026,-46.617705
+BR-1904,small_airport,Fazenda Coperbrás Airport,-15.751462,-47.545041
+BR-2148,small_airport,Fazenda Inhumas Airport,-17.034473,-46.267106
+BR-2159,small_airport,Cristalina Airport,-16.791,-47.645199
+BR-2196,small_airport,Fazenda Santa Mônica Airport,-15.935718,-48.644728
+BR-2417,small_airport,Fazenda Boa Sorte Airport,-17.211001,-46.614573
+BR-2440,small_airport,Fazenda São Miguel Airport,-15.973684,-46.709447
+BR-2477,small_airport,Fazenda Rancho Estrela Airport,-16.992365,-48.736353
+BR-2571,small_airport,Fazenda J.K. Airport,-15.158888816833,-48.283889770508
+BR-2581,small_airport,Aero Agrícola Cristalina Airport,-16.90748,-47.704767
+BR-2604,small_airport,Fazenda W. Egídio III Airport,-15.937888,-46.479165
+BR-2672,small_airport,Fazenda Palma Airport,-16.189444,-48.078056
+BR-2771,small_airport,Moria Airport,-16.879745,-46.233015
+BR-2957,small_airport,Salvaterra II Airport,-17.196749,-45.763178
+BR-2965,small_airport,Fazenda Hora Airport,-16.144897,-45.82042
+BR-3063,small_airport,Fazenda Juquei Agropecuária Airport,-15.04863,-48.222742
+BR-3109,small_airport,Fazenda Tapajós Airport,-15.171944,-48.953056
+BR-3125,small_airport,Santo Antônio do Descoberto Airport,-15.930556,-48.333611
+BR-3175,small_airport,Fazenda Logradouro Vereda da Ponte Airport,-16.299888,-46.159616
+BR-3311,small_airport,Fazenda Conquista Airport,-16.382869,-48.571294
+SB06,small_airport,Pirenopolis Centeral Airport,-15.8489,-48.982601
+SBAN,medium_airport,Anápolis Airbase,-16.2292,-48.964298
+SBBR,large_airport,Presidente Juscelino Kubitschek International Airport,-15.869167,-47.920834
+SBGO,large_airport,Santa Genoveva International Airport,-16.632,-49.220699
+SBQA,small_airport,Fazenda Floresta Airport,-16.536119,-49.838244
+SD4O,small_airport,Fazenda Entre Rios Airstrip,-16.710943,-47.521764
+SD5Z,small_airport,Fazenda Pamaluce Airstrip,-14.930284,-48.718138
+SDL7,small_airport,Águias de Trindade,-16.591698,-49.394107
+SDY4,small_airport,Fazenda Bom Pai Airport,-15.310533,-48.407596
+SDZF,small_airport,Fazenda Lamarão Airport,-15.98442,-47.467459
+SI1N,small_airport,Fazenda Santa Cruz Airport,-16.720458,-47.233597
+SI2A,small_airport,Canduá II Airport,-15.841423,-46.510593
+SI4U,small_airport,Fazenda Bocalon Airport,-16.843984,-47.36216
+SI7M,small_airport,Fazenda Giboia Airport,-16.181386,-46.617741
+SI9M,small_airport,Fazenda São Mateus Airstrip,-16.993302,-45.712289
+SID5,small_airport,Fazenda Santa Matilde Airport,-16.025106,-47.158533
+SIGS,small_airport,Fazenda Granja Santiago Airport,-17.162222,-46.66
+SII4,small_airport,Fazenda Boqueirão Airport,-17.240872,-46.282036
+SIJ2,small_airport,Fazenda Capão Grande Airport,-16.566667,-47.616111
+SINT,small_airport,Fazenda Santa Adélia Airport,-15.193743,-49.37641
+SIQE,small_airport,Botelho Airport,-15.937469,-47.726636
+SIQZ,small_airport,Fazenda Carolina Airport,-15.594296,-46.603227
+SISN,small_airport,Fazenda Valiosa Airport,-17.072613,-45.874819
+SIVD,small_airport,Fazenda dos Três Rios Airport,-16.944212,-46.272526
+SJ15,small_airport,Lizete & Odair Airport,-16.665515,-47.389187
+SJ1V,small_airport,Aeroparque Bela Vista,-16.88132,-49.012292
+SJ6I,small_airport,Fazenda São Carlos Airport,-16.546641,-47.319496
+SJAQ,small_airport,Fazenda Renascença Airport,-16.116865,-46.354453
+SJDZ,small_airport,Fazenda Canduá Airport,-15.833989,-46.571946
+SJG9,small_airport,Sheriff  Airstrip,-17.016111,-48.972222
+SJM5,small_airport,Fazenda São Manoel Airport,-16.369979,-46.464707
+SJPI,small_airport,Fazenda Pirapitinga Airport,-15.417558,-48.634816
+SJPQ,small_airport,Fazenda Buriti Airport,-16.319721,-47.225277
+SJSN,small_airport,Fazenda Carvalho Airport,-14.83666706085205,-49.36138916015625
+SJTH,small_airport,Fazenda Pôr do Sol,-16.249545,-47.37075
+SJU9,small_airport,Fazenda Alegre Airport,-16.025536,-49.703703
+SJV1,small_airport,Fazenda Vale Verde I Airstrip,-16.542042,-47.108781
+SJX6,small_airport,Fazenda Guanabara Airport,-14.955691,-48.295982
+SJZ4,small_airport,Fazenda Baru Airstrip,-15.270556,-48.403056
+SN1F,small_airport,Fazenda Barreiro Holding Formoso Airstrip,-17.008149,-50.430576
+SN2G,small_airport,Fazenda Nova Gabiano Airport,-16.846734,-46.426248
+SN2H,small_airport,Fazenda Santa Rita Airstrip,-15.136667,-50.439444
+SN9P,small_airport,Fazenda Senhora Santana Airport,-17.007289,-46.481097
+SNBL,small_airport,Fazenda Agropecuária Camargos Airstrip,-16.55293,-46.7692
+SNDO,small_airport,Ouro Branco Airport,-16.711423,-47.015343
+SNEO,small_airport,Dezoito Airport,-16.438905,-49.199524
+SNFA,small_airport,Fazenda Vale Verde III Airport,-16.716028,-46.521124
+SNJE,small_airport,Fazenda Trijunção Airport,-14.795278,-46.005
+SNNB,small_airport,Fazenda Cana Brava Airport,-17.173798,-46.30172
+SNNN,small_airport,Fazenda Buriti II Airport,-15.989751,-45.997848
+SNPS,small_airport,Fazenda Córrego da Ponte Airport,-15.2601,-46.762402
+SNS9,small_airport,Atacadão Dia à Dia 1 Airport,-15.521972,-48.420603
+SNT3,small_airport,Serra Bonita Sementes Airstrip,-15.835125,-46.700889
+SNT7,small_airport,Fazenda Santa Rita Airport,-15.422397,-49.408625
+SNT9,small_airport,Fazenda YKK Airport,-16.528326,-46.202365
+SNTD,small_airport,Fazenda Mamoneira Airport,-16.586201,-46.501099
+SNUN,small_airport,Unaí Airport,-16.356501,-46.9277
+SNX7,small_airport,Cerrado Aero Agrícola Airport,-14.731078,-46.444334
+SNYI,small_airport,Fazenda HJ Airport,-16.611883,-47.296011
+SNZR,small_airport,Pedro Rabelo de Souza Airport,-17.242599,-46.883099
+SS2P,small_airport,Aeropark Serra Dourada Airstrip,-17.015222,-49.205372
+SS33,small_airport,Andrade Porto Airstrip.,-17.067151,-47.145109
+SS7E,small_airport,Fazenda Santa Beatriz Airport,-16.321419,-46.223564
+SSLM,small_airport,Estância Acrobata Airport,-16.548655,-48.941534
+SSYA,small_airport,Fazenda Tropical Airport,-14.87732,-49.195157
+SW27,small_airport,Fazenda Caiçara Airport,-16.457162,-47.737885
+SWCZ,small_airport,Ceres Airport,-15.34422,-49.604019
+SWDY,small_airport,Fazenda Água Fria Airport,-14.754531,-50.377499
+SWFA,small_airport,Fazenda Pamplona Airport,-16.25055694580078,-47.61722183227539
+SWFR,small_airport,Formosa Airport,-15.5551,-47.345699
+SWGO,small_airport,Santa Cecília Airport,-15.342632,-49.13533
+SWGP,small_airport,Palmeiras de Goiás Airport,-16.826900482177734,-49.87889862060547
+SWGT,small_airport,Fazenda Nova Airport,-17.172918,-50.208507
+SWNS,small_airport,Anápolis Airport,-16.363575,-48.9288
+SWNV,small_airport,Aeródromo Nacional de Aviação,-16.62584,-49.348832
+SWOA,small_airport,Arnapar Airport,-16.536952,-49.39985
+SWUZ,small_airport,Brigadeiro Araripe Macedo Airport,-16.26174,-47.968717
+SWZD,small_airport,Fazenda Denusa Destilaria Nova União Airport,-17.255833,-50.142674

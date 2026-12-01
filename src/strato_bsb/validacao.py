@@ -90,7 +90,71 @@ def rodar() -> pd.DataFrame:
     return df, met
 
 
+
+
+# ----------------------------------------------------------------------------- erro × antecedência da previsão
+LEADS = [0, 24, 48, 72, 96, 120]
+SIGMAS_LEAD = [0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0, 6.0]
+
+
+def antecedencia(n_mc: int = 200) -> dict:
+    """Simula cada voo de Brasília com o vento PREVISTO 1 a 5 dias antes (GFS f024–f120) e mede o erro de pouso.
+
+    É o cenário real de uso: a equipe decide o lançamento dias antes, com previsão, não com análise.
+    Para cada antecedência também mede qual ruído de vento deixa as regiões de 50/90% calibradas.
+    """
+    import datetime as dt
+
+    from scipy.stats import chi2
+
+    voos = pd.read_parquet(RAIZ / "data" / "processado" / "voos.parquet")
+    voos = voos[voos["pouso_confiavel"]].reset_index(drop=True)
+    rng = np.random.default_rng(1)
+    linhas = []
+    for _, v in voos.iterrows():
+        t0 = v["lancamento_utc"].to_pydatetime()
+        valido = ciclo_mais_proximo(t0)
+        args = {"lat0": v["lat0"], "lon0": v["lon0"], "h0": v["h0"], "subida": v["taxa_subida"],
+                "estouro": v["estouro_m"], "w0": v["w0"], "h_solo": v["h_solo"]}
+        for lead in LEADS:
+            ciclo = valido - dt.timedelta(hours=lead)
+            try:
+                campo = campo_gfs(ciclo) if lead == 0 else campo_gfs(ciclo, "gfs_antecedencia", lead)
+            except FileNotFoundError:
+                continue
+            r = simular(campo, **args)
+            linha = {"serial": v["serial"], "lead_h": lead,
+                     "erro_km": float(_erro_km(r["lat"][0], r["lon"][0], v["pouso_lat"], v["pouso_lon"]))}
+            kx = 111.32 * np.cos(np.radians(v["lat0"]))
+            for s in SIGMAS_LEAD:
+                rm = simular(campo, np.full(n_mc, v["lat0"]), v["lon0"], v["h0"], v["taxa_subida"], v["estouro_m"], v["w0"],
+                             h_solo=v["h_solo"], ruido_vento=s, rng=rng)
+                x, y = rm["lon"] * kx, rm["lat"] * 110.57
+                c = np.cov(x, y) + np.eye(2) * 1e-6
+                d = np.array([v["pouso_lon"] * kx - x.mean(), v["pouso_lat"] * 110.57 - y.mean()])
+                linha[f"conf_s{s:g}"] = float(chi2.cdf(d @ np.linalg.solve(c, d), 2))
+            linhas.append(linha)
+    df = pd.DataFrame(linhas)
+    df.to_csv(RES / "erro_antecedencia.csv", index=False)
+    out = {}
+    for lead, g in df.groupby("lead_h"):
+        cal = {f"{s:g}": {"c50": round(float((g[f"conf_s{s:g}"] <= 0.5).mean()), 2),
+                          "c90": round(float((g[f"conf_s{s:g}"] <= 0.9).mean()), 2)} for s in SIGMAS_LEAD}
+        melhor = min(cal, key=lambda k: abs(cal[k]["c50"] - 0.5) + abs(cal[k]["c90"] - 0.9))
+        out[int(lead)] = {"n": len(g), "mediana_km": round(float(g["erro_km"].median()), 1),
+                          "media_km": round(float(g["erro_km"].mean()), 1),
+                          "p90_km": round(float(np.percentile(g["erro_km"], 90)), 1),
+                          "ruido_calibrado_ms": float(melhor), "cobertura": cal[melhor]}
+    (RES / "antecedencia.json").write_text(json.dumps(out, indent=2, ensure_ascii=False))
+    return out
+
+
 if __name__ == "__main__":
-    df, met = rodar()
-    print(df.round(2).to_string())
-    print(json.dumps(met, indent=2, ensure_ascii=False))
+    import sys
+
+    if "antecedencia" in sys.argv:
+        print(json.dumps(antecedencia(), indent=2, ensure_ascii=False))
+    else:
+        df, met = rodar()
+        print(df.round(2).to_string())
+        print(json.dumps(met, indent=2, ensure_ascii=False))

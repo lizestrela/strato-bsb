@@ -1,0 +1,110 @@
+{
+  "celulas_h3": 25757,
+  "resolucao_h3": 7,
+  "fontes": {
+    "cobertura": "ESA WorldCover 2021 v200",
+    "relevo": "Copernicus DEM GLO-30",
+    "populacao": "Kontur Population 2023-11-01",
+    "aerodromos": "OurAirports"
+  },
+  "ano": {
+    "p_urbano_pct": 5.61,
+    "p_agua_pct": 0.98,
+    "p_ate5km_aerodromo_pct": 13.8,
+    "p_area_habitada_pct": 18.4,
+    "recuperacao_media": 0.566
+  },
+  "por_mes": {
+    "1": {
+      "p_urbano_pct": 2.54,
+      "p_agua_pct": 0.47,
+      "p_ate5km_aerodromo_pct": 11.1,
+      "p_area_habitada_pct": 9.1,
+      "recuperacao_media": 0.521
+    },
+    "2": {
+      "p_urbano_pct": 2.93,
+      "p_agua_pct": 0.69,
+      "p_ate5km_aerodromo_pct": 10.6,
+      "p_area_habitada_pct": 9.9,
+      "recuperacao_media": 0.518
+    },
+    "3": {
+      "p_urbano_pct": 4.02,
+      "p_agua_pct": 0.52,
+      "p_ate5km_aerodromo_pct": 12.3,
+      "p_area_habitada_pct": 13.4,
+      "recuperacao_media": 0.54
+    },
+    "4": {
+      "p_urbano_pct": 7.44,
+      "p_agua_pct": 0.99,
+      "p_ate5km_aerodromo_pct": 13.5,
+      "p_area_habitada_pct": 23.3,
+      "recuperacao_media": 0.549
+    },
+    "5": {
+      "p_urbano_pct": 4.61,
+      "p_agua_pct": 1.3,
+      "p_ate5km_aerodromo_pct": 17.5,
+      "p_area_habitada_pct": 16.1,
+      "recuperacao_media": 0.625
+    },
+    "6": {
+      "p_urbano_pct": 5.02,
+      "p_agua_pct": 1.3,
+      "p_ate5km_aerodromo_pct": 15.9,
+      "p_area_habitada_pct": 17.5,
+      "recuperacao_media": 0.619
+    },
+    "7": {
+      "p_urbano_pct": 5.58,
+      "p_agua_pct": 1.53,
+      "p_ate5km_aerodromo_pct": 16.0,
+      "p_area_habitada_pct": 18.5,
+      "recuperacao_media": 0.605
+    },
+    "8": {
+      "p_urbano_pct": 4.78,
+      "p_agua_pct": 1.04,
+      "p_ate5km_aerodromo_pct": 16.9,
+      "p_area_habitada_pct": 15.7,
+      "recuperacao_media": 0.621
+    },
+    "9": {
+      "p_urbano_pct": 7.56,
+      "p_agua_pct": 1.18,
+      "p_ate5km_aerodromo_pct": 13.8,
+      "p_area_habitada_pct": 25.0,
+      "recuperacao_media": 0.568
+    },
+    "10": {
+      "p_urbano_pct": 10.03,
+      "p_agua_pct": 1.14,
+      "p_ate5km_aerodromo_pct": 14.9,
+      "p_area_habitada_pct": 31.0,
+      "recuperacao_media": 0.544
+    },
+    "11": {
+      "p_urbano_pct": 8.64,
+      "p_agua_pct": 0.94,
+      "p_ate5km_aerodromo_pct": 12.6,
+      "p_area_habitada_pct": 27.3,
+      "recuperacao_media": 0.552
+    },
+    "12": {
+      "p_urbano_pct": 4.62,
+      "p_agua_pct": 0.73,
+      "p_ate5km_aerodromo_pct": 11.0,
+      "p_area_habitada_pct": 14.9,
+      "recuperacao_media": 0.534
+    }
+  },
+  "arquivo_pousos": "pousos_FCTE_Gama_2015_2025.parquet",
+  "n_pousos": 44300,
+  "meses_recomendados": [
+    1,
+    2,
+    8
+  ]
+}

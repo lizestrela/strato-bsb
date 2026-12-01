@@ -1,0 +1,285 @@
+{
+  "voos_validados": 105,
+  "sitios": 12,
+  "periodo": [
+    "2026-11-22T23:31:11+00:00",
+    "2026-12-01T11:44:34.003000+00:00"
+  ],
+  "deriva_obs_mediana_km": 62.6,
+  "simulador_gfs": {
+    "n": 105,
+    "mediana_km": 9.3,
+    "media_km": 10.4,
+    "p90_km": 19.3
+  },
+  "persistencia_por_sitio": {
+    "n": 100,
+    "mediana_km": 27.5,
+    "media_km": 32.1,
+    "p90_km": 57.7
+  },
+  "erro_relativo_mediano": 0.145,
+  "por_regiao": {
+    "Centro-Oeste": {
+      "n": 12,
+      "mediana_km": 8.1,
+      "media_km": 8.6,
+      "p90_km": 14.6,
+      "deriva_mediana_km": 20.9
+    },
+    "Exterior": {
+      "n": 9,
+      "mediana_km": 13.0,
+      "media_km": 14.1,
+      "p90_km": 20.7,
+      "deriva_mediana_km": 78.2
+    },
+    "Nordeste": {
+      "n": 20,
+      "mediana_km": 8.2,
+      "media_km": 11.0,
+      "p90_km": 22.7,
+      "deriva_mediana_km": 38.1
+    },
+    "Norte": {
+      "n": 9,
+      "mediana_km": 9.4,
+      "media_km": 10.9,
+      "p90_km": 19.7,
+      "deriva_mediana_km": 48.4
+    },
+    "Sudeste": {
+      "n": 34,
+      "mediana_km": 9.2,
+      "media_km": 9.8,
+      "p90_km": 15.7,
+      "deriva_mediana_km": 84.5
+    },
+    "Sul": {
+      "n": 21,
+      "mediana_km": 9.4,
+      "media_km": 10.2,
+      "p90_km": 19.8,
+      "deriva_mediana_km": 111.6
+    }
+  },
+  "por_sitio": {
+    "Barreira do Inferno Launch Center": {
+      "n": 17,
+      "mediana_km": 7.4,
+      "media_km": 9.4,
+      "p90_km": 18.0,
+      "regiao": "Nordeste",
+      "deriva_mediana_km": 37.0
+    },
+    "Boa Vista, Boa Vista Intl": {
+      "n": 9,
+      "mediana_km": 9.4,
+      "media_km": 10.9,
+      "p90_km": 19.7,
+      "regiao": "Norte",
+      "deriva_mediana_km": 48.4
+    },
+    "Brasilia Aeroporto": {
+      "n": 12,
+      "mediana_km": 8.1,
+      "media_km": 8.6,
+      "p90_km": 14.6,
+      "regiao": "Centro-Oeste",
+      "deriva_mediana_km": 20.9
+    },
+    "Buenos Aires Observatorio": {
+      "n": 7,
+      "mediana_km": 12.9,
+      "media_km": 13.4,
+      "p90_km": 19.8,
+      "regiao": "Exterior",
+      "deriva_mediana_km": 78.7
+    },
+    "Florianopolis Aeroporto": {
+      "n": 12,
+      "mediana_km": 9.5,
+      "media_km": 9.5,
+      "p90_km": 15.3,
+      "regiao": "Sul",
+      "deriva_mediana_km": 128.4
+    },
+    "Galeao": {
+      "n": 16,
+      "mediana_km": 8.5,
+      "media_km": 9.9,
+      "p90_km": 17.1,
+      "regiao": "Sudeste",
+      "deriva_mediana_km": 84.3
+    },
+    "Londrina Aeroporto": {
+      "n": 5,
+      "mediana_km": 7.5,
+      "media_km": 8.0,
+      "p90_km": 10.0,
+      "regiao": "Sul",
+      "deriva_mediana_km": 82.1
+    },
+    "Marte Civ / Mil": {
+      "n": 18,
+      "mediana_km": 9.2,
+      "media_km": 9.7,
+      "p90_km": 15.4,
+      "regiao": "Sudeste",
+      "deriva_mediana_km": 86.0
+    },
+    "Santa Maria Aero-Porto": {
+      "n": 4,
+      "mediana_km": 15.7,
+      "media_km": 15.3,
+      "p90_km": 24.2,
+      "regiao": "Sul",
+      "deriva_mediana_km": 139.6
+    }
+  },
+  "calibracao_ruido_vento": {
+    "1": {
+      "cobertura50": 0.505,
+      "cobertura90": 0.781
+    },
+    "2": {
+      "cobertura50": 0.838,
+      "cobertura90": 1.0
+    },
+    "3": {
+      "cobertura50": 0.981,
+      "cobertura90": 1.0
+    },
+    "4": {
+      "cobertura50": 1.0,
+      "cobertura90": 1.0
+    },
+    "5": {
+      "cobertura50": 1.0,
+      "cobertura90": 1.0
+    },
+    "6": {
+      "cobertura50": 1.0,
+      "cobertura90": 1.0
+    }
+  },
+  "ruido_vento_calibrado_ms": 1.0,
+  "ruido_para_cobertura50_nominal_ms": null,
+  "ruido_para_cobertura90_nominal_ms": 1.54,
+  "vento_gfs_vs_sonda_por_camada": {
+    "0-2 km": {
+      "n": 586.0,
+      "vies_u": 0.03,
+      "vies_v": 0.06,
+      "rmse_vetorial": 2.72,
+      "vel_obs": 7.19
+    },
+    "2-4 km": {
+      "n": 840.0,
+      "vies_u": -0.26,
+      "vies_v": -0.05,
+      "rmse_vetorial": 2.82,
+      "vel_obs": 6.86
+    },
+    "4-6 km": {
+      "n": 840.0,
+      "vies_u": 0.34,
+      "vies_v": 0.16,
+      "rmse_vetorial": 3.06,
+      "vel_obs": 8.08
+    },
+    "6-8 km": {
+      "n": 840.0,
+      "vies_u": -0.05,
+      "vies_v": -0.03,
+      "rmse_vetorial": 3.25,
+      "vel_obs": 11.62
+    },
+    "8-10 km": {
+      "n": 840.0,
+      "vies_u": -0.63,
+      "vies_v": 0.07,
+      "rmse_vetorial": 3.77,
+      "vel_obs": 16.48
+    },
+    "10-12 km": {
+      "n": 840.0,
+      "vies_u": -0.65,
+      "vies_v": 0.01,
+      "rmse_vetorial": 4.35,
+      "vel_obs": 22.49
+    },
+    "12-14 km": {
+      "n": 839.0,
+      "vies_u": -1.01,
+      "vies_v": -0.03,
+      "rmse_vetorial": 4.94,
+      "vel_obs": 25.76
+    },
+    "14-16 km": {
+      "n": 838.0,
+      "vies_u": -1.61,
+      "vies_v": -1.14,
+      "rmse_vetorial": 6.9,
+      "vel_obs": 22.89
+    },
+    "16-18 km": {
+      "n": 835.0,
+      "vies_u": -0.86,
+      "vies_v": -0.6,
+      "rmse_vetorial": 6.6,
+      "vel_obs": 13.61
+    },
+    "18-20 km": {
+      "n": 831.0,
+      "vies_u": -0.55,
+      "vies_v": -0.04,
+      "rmse_vetorial": 5.8,
+      "vel_obs": 7.85
+    },
+    "20-22 km": {
+      "n": 798.0,
+      "vies_u": -0.21,
+      "vies_v": 0.01,
+      "rmse_vetorial": 4.67,
+      "vel_obs": 6.42
+    },
+    "22-24 km": {
+      "n": 745.0,
+      "vies_u": -1.06,
+      "vies_v": -0.05,
+      "rmse_vetorial": 5.12,
+      "vel_obs": 8.03
+    },
+    "24-26 km": {
+      "n": 533.0,
+      "vies_u": -3.27,
+      "vies_v": 0.41,
+      "rmse_vetorial": 8.23,
+      "vel_obs": 9.26
+    },
+    "26-28 km": {
+      "n": 205.0,
+      "vies_u": -3.99,
+      "vies_v": -0.1,
+      "rmse_vetorial": 10.24,
+      "vel_obs": 10.79
+    },
+    "28-30 km": {
+      "n": 79.0,
+      "vies_u": -3.44,
+      "vies_v": 0.1,
+      "rmse_vetorial": 8.05,
+      "vel_obs": 14.52
+    },
+    "30-32 km": {
+      "n": 46.0,
+      "vies_u": -1.33,
+      "vies_v": 0.76,
+      "rmse_vetorial": 5.12,
+      "vel_obs": 18.26
+    }
+  },
+  "vento_gfs_rmse_vetorial_global_ms": 5.17,
+  "vento_amostras": 10543
+}
