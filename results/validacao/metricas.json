@@ -1,0 +1,37 @@
+{
+  "voos_validados": 19,
+  "periodo": [
+    "2026-11-22T23:34:26.995000+00:00",
+    "2026-12-01T11:36:40+00:00"
+  ],
+  "deriva_observada_mediana_km": 19.08,
+  "simulador_gfs": {
+    "n": 19,
+    "media_km": 7.17,
+    "mediana_km": 6.24,
+    "p90_km": 10.94,
+    "max_km": 15.93
+  },
+  "simulador_gfs_vento_ate_50hPa": {
+    "n": 19,
+    "media_km": 10.13,
+    "mediana_km": 9.44,
+    "p90_km": 16.34,
+    "max_km": 23.58
+  },
+  "vento_medio_mensal_era5": {
+    "n": 19,
+    "media_km": 31.27,
+    "mediana_km": 32.44,
+    "p90_km": 46.1,
+    "max_km": 50.41
+  },
+  "persistencia_deriva_media": {
+    "n": 19,
+    "media_km": 16.82,
+    "mediana_km": 18.26,
+    "p90_km": 22.48,
+    "max_km": 32.43
+  },
+  "erro_relativo_mediano": 0.348
+}
