@@ -3,7 +3,7 @@ title: "Previsão de pouso — lançamentos da UnB/FCTE Gama"
 toc: false
 ---
 
-**Ciclo GFS:** 2026-12-01 12:00 UTC · **gerado em:** 01/12/2026 20:38 UTC ·
+**Ciclo GFS:** 2026-12-01 12:00 UTC · **gerado em:** 01/12/2026 20:53 UTC ·
 300 simulações por lançamento · atualizado todo dia às 07h13 (Brasília) pelo GitHub Actions.
 
 | Lançamento | Antecedência | Distância mediana | Rumo do pouso | σ calibrado | Área habitada | ≤ 5 km de aeródromo | Recuperação |
