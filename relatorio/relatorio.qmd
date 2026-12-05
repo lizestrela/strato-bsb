@@ -2,7 +2,7 @@
 title: "Relatório técnico"
 subtitle: "StratoBSB — previsão probabilística de trajetória e zona de pouso de balões estratosféricos"
 author: "Liz Stella Cunha Bernardes Monteiro"
-date: "2026-12-01"
+date: "2026-12-05"
 date-format: long
 number-sections: true
 ---
@@ -17,7 +17,7 @@ o erro sobe de 8,0 para 18,1 km, e o ruído
 de vento do Monte Carlo foi calibrado para cada antecedência. Um modelo de aprendizado de máquina treinado com
 **9.313 radiossondagens oficiais de Brasília (IGRA)** corrige o vento do modelo; o ganho é pequeno, o que mostra que o erro
 restante é aleatório e deve ser tratado como incerteza. A climatologia de 2015–2025 e uma camada SIG em hexágonos H3
-(ESA WorldCover, Copernicus DEM, população Kontur e aeródromos) indicam os meses mais seguros para lançar (jan, fev, ago).
+(ESA WorldCover, Copernicus DEM, população Kontur e aeródromos) indicam os meses mais seguros para lançar (mai, jul, ago).
 :::
 
 # Introdução e importância
@@ -31,8 +31,8 @@ Os preditores públicos dão uma única trajetória, sem incerteza, e não foram
 **Problema.** Prever, com dias de antecedência, a região onde o balão cai e a probabilidade associada.
 **Tarefa.** (i) simular a trajetória com o vento de modelos numéricos; (ii) medir o erro com voos reais;
 (iii) calibrar a incerteza; (iv) corrigir o vento com aprendizado de máquina; (v) transformar a nuvem de pousos em risco
-e janela de lançamento. **Objetivo específico.** Uma previsão diária, aberta e reproduzível para lançamentos da UnB/FCTE
-Gama, com regiões de 50% e 90% que acertam na proporção anunciada.
+e janela de lançamento. **Objetivo específico.** Uma previsão diária, aberta e reproduzível para lançamentos do campus
+Darcy Ribeiro da UnB, com regiões de 50% e 90% que acertam na proporção anunciada.
 
 **ODS.** *ODS 9 (Indústria, inovação e infraestrutura)*: plataformas de quase-espaço baratas para testar cargas e
 subsistemas de satélite. *ODS 4 (Educação de qualidade)*: lançamentos educacionais mais seguros com escolas do DF.
@@ -286,16 +286,16 @@ dos casos de teste (u) — abaixo do nominal, sinal de mudança de regime entre 
 
 ![Densidade de pousos por mês (vento diário ERA5)](figuras/climatologia_mensal.png)
 
-Em junho a distância mediana de pouso é 45 km (rumo 91°); em outubro,
-30 km. No verão o balão cai a oeste; no inverno, a leste — reflexo dos ventos de oeste
+Em janeiro a distância mediana de pouso é a maior do ano, 67 km (rumo 286°); em outubro,
+a menor, 30 km. No verão o balão cai a oeste; no inverno, a leste — reflexo dos ventos de oeste
 da alta troposfera no inverno e dos ventos de leste da estratosfera no verão.
 
-![Vento médio sobre a FCTE por mês e altitude](figuras/perfil_vento.png)
+![Vento médio sobre o local de lançamento por mês e altitude](figuras/perfil_vento.png)
 
 ![Série temporal da deriva e a Oscilação Quase-Bienal](figuras/serie_qbo.png)
 
 A deriva de um mesmo mês muda de um ano para outro. Parte dessa variação acompanha a Oscilação Quase-Bienal [@baldwin2001]
-(correlação de 0,38 entre a anomalia leste–oeste e o índice QBO em 30 hPa): em anos de QBO de leste a
+(correlação de 0,39 entre a anomalia leste–oeste e o índice QBO em 30 hPa): em anos de QBO de leste a
 estratosfera empurra o balão mais para oeste. Por isso uma climatologia de um único ano não basta.
 
 ![O vento médio mensal subestima a dispersão real](figuras/diario_vs_mensal.png){width=75%}
@@ -309,9 +309,14 @@ balão cair em área habitada (>100 hab/km²), a até 5 km de um aeródromo e em
 
 ![Risco e recuperação por mês](figuras/risco_mensal.png)
 
-No ano, 18,4% dos pousos caem em área habitada,
-13,8% a até 5 km de um aeródromo e 1,0% em água.
-Os meses com menor risco e melhor recuperação são **jan, fev, ago**. O mapa interativo está em [Mapas](mapas.qmd).
+No ano, 15,8% dos pousos caem em área habitada,
+13,4% a até 5 km de um aeródromo e 1,1% em água.
+Os meses com menor risco e melhor recuperação são **mai, jul, ago**. O mapa interativo está em [Mapas](mapas.qmd).
+
+O local de lançamento (Instituto de Física, campus Darcy Ribeiro) fica dentro do Plano Piloto, a cerca de 13 km do
+Aeroporto de Brasília e às margens do Lago Paranoá: por isso a parcela de pousos perto de aeródromos e em área habitada
+não é desprezível, e a escolha do dia pela previsão importa. O sítio é um parâmetro (`SITIOS` em `climatologia.py`):
+a mesma análise roda para qualquer outro ponto de lançamento.
 
 # Deploy
 
@@ -336,7 +341,7 @@ risco, previsao, graficos, site). Detalhes em [Dados e código](dados.qmd).
 
 # Produto final
 
-1. **Previsão diária** de pouso para a UnB/FCTE com regiões de 50/90% calibradas e indicadores de risco ([página](previsao.qmd)).
+1. **Previsão diária** de pouso para lançamentos da UnB (campus Darcy Ribeiro) com regiões de 50/90% calibradas e indicadores de risco ([página](previsao.qmd)).
 2. **Mapas web**: validação nacional, climatologia mensal e hexágonos H3 de risco ([página](mapas.qmd)).
 3. **Base de dados aberta** de voos validados, vento sonda × modelo e risco em H3 (GeoParquet, consultável com DuckDB).
 4. **Pacote Python** reprodutível, com testes e integração contínua.

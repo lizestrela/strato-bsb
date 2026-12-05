@@ -27,9 +27,9 @@ mlg = ler("results/ml/gfs/metricas.json")
 mle = ler("results/ml/era5/metricas.json") if (RAIZ / "results/ml/era5/metricas.json").exists() else None
 igra = ler("results/igra_resumo.json")
 ris = ler("results/risco/indicadores.json")
-_cl = sorted((RAIZ / "results/climatologia").glob("climatologia_FCTE_Gama_*_*.json"))
-cli = json.loads(_cl[-1].read_text()) if _cl else ler("results/climatologia/climatologia_FCTE_Gama_2025.json")
-cli25 = ler("results/climatologia/climatologia_FCTE_Gama_2025.json")
+_cl = sorted((RAIZ / "results/climatologia").glob("climatologia_UnB_Darcy_*_*.json"))
+cli = json.loads(_cl[-1].read_text()) if _cl else ler("results/climatologia/climatologia_UnB_Darcy_2025.json")
+cli25 = ler("results/climatologia/climatologia_UnB_Darcy_2025.json")
 g, p50, mm, pe = (val["simulador_gfs"], val["simulador_gfs_vento_ate_50hPa"], val["vento_medio_mensal_era5"],
                   val["persistencia_deriva_media"])
 dists = [e["distancia_mediana_km"] for e in cli["vento_diario"].values()]
@@ -228,6 +228,7 @@ caixa(s, Inches(8.5), Inches(1.7), Inches(4.5), Inches(5.2), [
     ("A deriva muda entre anos com a Oscilação Quase-Bienal", 14, CINZA, False),
     (f"No ano: {br(ris['ano']['p_area_habitada_pct'])}% dos pousos em área habitada, {br(ris['ano']['p_ate5km_aerodromo_pct'])}% a ≤5 km de aeródromo", 14, CINZA, False),
     (f"Melhores meses (menor risco, melhor recuperação): {rec}", 16, LARANJA, True),
+    ("Lançamos do Plano Piloto, a 13 km do Aeroporto de Brasília: escolher o dia pela previsão importa.", 14, AZUL, True),
 ])
 
 # 10 — Produto e implementação

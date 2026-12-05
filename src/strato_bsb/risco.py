@@ -31,7 +31,7 @@ RAIZ = Path(__file__).resolve().parents[2]
 SIG = RAIZ / "data" / "sig"
 RES = RAIZ / "results" / "risco"
 RES_H3 = 7
-CAIXA = (-17.3, -14.7, -50.5, -45.7)  # lat_s, lat_n, lon_o, lon_l (contém >99,5% dos pousos simulados)
+CAIXA = (-17.3, -14.2, -50.5, -45.5)  # lat_s, lat_n, lon_o, lon_l (contém >99,5% dos pousos simulados)
 CA = "/root/.ccr/ca-bundle.crt"
 WC_URL = "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_{t}_Map.tif"
 DEM_URL = ("https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_{ns}{la:02d}_00_{ew}{lo:03d}_00_DEM/"
@@ -223,7 +223,9 @@ def rodar(arquivo_pousos: Path | None = None):
     g = gpd.read_parquet(cam).set_index("h3") if cam.exists() else construir_camadas()
     if arquivo_pousos is None:
         d = RAIZ / "results" / "climatologia"
-        cands = sorted(d.glob("pousos_FCTE_Gama_*_*.parquet")) or sorted(d.glob("pousos_FCTE_Gama_*.parquet"))
+        from .climatologia import SITIO_PADRAO as sp
+
+        cands = sorted(d.glob(f"pousos_{sp}_*_*.parquet")) or sorted(d.glob(f"pousos_{sp}_*.parquet"))
         arquivo_pousos = cands[-1]
     pousos = pd.read_parquet(arquivo_pousos)
     prob = probabilidade_pouso(pousos)

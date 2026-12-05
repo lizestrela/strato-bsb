@@ -84,7 +84,7 @@ Resultados derivados (GeoParquet dos hexágonos, tabelas de validação, métric
 
 **Isso serve na prática para o Distrito Espacial?**
 Sim: a equipe abre o site, vê a elipse de 90% e os indicadores de risco para os próximos 3 dias e escolhe o dia e, pela
-climatologia, o mês (jan, fev e ago têm menor risco com boa recuperação). Cada voo da equipe vira dado novo de validação.
+climatologia, o mês (maio, julho e agosto têm menor risco e melhor recuperação para lançamentos do campus Darcy Ribeiro). Cada voo da equipe vira dado novo de validação.
 
 **E a regulação?**
 A ferramenta não substitui as autorizações do DECEA para balões livres não tripulados; ela ajuda a preparar o pedido (área provável

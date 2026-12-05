@@ -20,7 +20,7 @@ quilômetros com o vento. O **StratoBSB** responde, com incerteza calibrada, a t
 **Comece por aqui:** a [previsão de hoje](previsao.qmd) (atualizada todo dia pelo GitHub Actions), o
 [relatório completo](relatorio.qmd), os [mapas interativos](mapas.qmd) e os [slides](slides/index.html).
 
-![Previsão mais recente para lançamentos da UnB/FCTE Gama](figuras/previsao.png){width=70%}
+![Previsão mais recente para lançamentos da UnB (campus Darcy Ribeiro)](figuras/previsao.png){width=70%}
 
 ::: {.callout-note}
 ## Como foi feito, em uma frase

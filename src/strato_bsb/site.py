@@ -14,6 +14,8 @@ import json
 import shutil
 from pathlib import Path
 
+from .climatologia import SITIO_PADRAO
+
 RAIZ = Path(__file__).resolve().parents[2]
 REL = RAIZ / "relatorio"
 REPO = "https://github.com/lizestrela/strato-bsb"
@@ -39,10 +41,10 @@ def _ler(p, padrao=None):
 
 
 def _clim():
-    cands = sorted((RAIZ / "results" / "climatologia").glob("climatologia_FCTE_Gama_*_*.json"))
+    cands = sorted((RAIZ / "results" / "climatologia").glob(f"climatologia_{SITIO_PADRAO}_*_*.json"))
     if cands:
         return json.loads(cands[-1].read_text())
-    return _ler("results/climatologia/climatologia_FCTE_Gama_2025.json")
+    return _ler(f"results/climatologia/climatologia_{SITIO_PADRAO}_2025.json")
 
 
 # ----------------------------------------------------------------------------- arquivos fixos do Quarto
@@ -141,7 +143,7 @@ quilômetros com o vento. O **StratoBSB** responde, com incerteza calibrada, a t
 **Comece por aqui:** a [previsão de hoje](previsao.qmd) (atualizada todo dia pelo GitHub Actions), o
 [relatório completo](relatorio.qmd), os [mapas interativos](mapas.qmd) e os [slides](slides/index.html).
 
-![Previsão mais recente para lançamentos da UnB/FCTE Gama](figuras/previsao.png){{width=70%}}
+![Previsão mais recente para lançamentos da UnB (campus Darcy Ribeiro)](figuras/previsao.png){{width=70%}}
 
 ::: {{.callout-note}}
 ## Como foi feito, em uma frase
@@ -201,8 +203,12 @@ def pagina_relatorio(c):
     c1 = cal.get("1", {})
     c2 = cal.get("2", {})
     meses_rec = ", ".join(MESES[m - 1] for m in ris.get("meses_recomendados", []))
-    jun = cli.get("vento_diario", {}).get("jun", {})
-    out = cli.get("vento_diario", {}).get("out", {})
+    vd = cli.get("vento_diario", {})
+    mes_max = max(vd, key=lambda m: vd[m]["distancia_mediana_km"]) if vd else "jun"
+    mes_min = min(vd, key=lambda m: vd[m]["distancia_mediana_km"]) if vd else "out"
+    nomes_mes = dict(zip(MESES, ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto",
+                                 "setembro", "outubro", "novembro", "dezembro"]))
+    jun, out = vd.get(mes_max, {}), vd.get(mes_min, {})
     corr_qbo = cli.get("correlacao_anomalia_leste_qbo30")
     ganho_br = 100 * (1 - brv["simulador_gfs"]["mediana_km"] / brv["persistencia_por_sitio"]["mediana_km"])
     ganho_df = 100 * (1 - dfv["simulador_gfs"]["mediana_km"] / dfv["persistencia_deriva_media"]["mediana_km"])
@@ -240,8 +246,8 @@ Os preditores públicos dão uma única trajetória, sem incerteza, e não foram
 **Problema.** Prever, com dias de antecedência, a região onde o balão cai e a probabilidade associada.
 **Tarefa.** (i) simular a trajetória com o vento de modelos numéricos; (ii) medir o erro com voos reais;
 (iii) calibrar a incerteza; (iv) corrigir o vento com aprendizado de máquina; (v) transformar a nuvem de pousos em risco
-e janela de lançamento. **Objetivo específico.** Uma previsão diária, aberta e reproduzível para lançamentos da UnB/FCTE
-Gama, com regiões de 50% e 90% que acertam na proporção anunciada.
+e janela de lançamento. **Objetivo específico.** Uma previsão diária, aberta e reproduzível para lançamentos do campus
+Darcy Ribeiro da UnB, com regiões de 50% e 90% que acertam na proporção anunciada.
 
 **ODS.** *ODS 9 (Indústria, inovação e infraestrutura)*: plataformas de quase-espaço baratas para testar cargas e
 subsistemas de satélite. *ODS 4 (Educação de qualidade)*: lançamentos educacionais mais seguros com escolas do DF.
@@ -454,11 +460,11 @@ dos casos de teste (u) — abaixo do nominal, sinal de mudança de regime entre 
 
 ![Densidade de pousos por mês (vento diário ERA5)](figuras/climatologia_mensal.png)
 
-Em junho a distância mediana de pouso é {br(jun.get('distancia_mediana_km'), 0)} km (rumo {br(jun.get('direcao_media_graus'), 0)}°); em outubro,
-{br(out.get('distancia_mediana_km'), 0)} km. No verão o balão cai a oeste; no inverno, a leste — reflexo dos ventos de oeste
+Em {nomes_mes[mes_max]} a distância mediana de pouso é a maior do ano, {br(jun.get('distancia_mediana_km'), 0)} km (rumo {br(jun.get('direcao_media_graus'), 0)}°); em {nomes_mes[mes_min]},
+a menor, {br(out.get('distancia_mediana_km'), 0)} km. No verão o balão cai a oeste; no inverno, a leste — reflexo dos ventos de oeste
 da alta troposfera no inverno e dos ventos de leste da estratosfera no verão.
 
-![Vento médio sobre a FCTE por mês e altitude](figuras/perfil_vento.png)
+![Vento médio sobre o local de lançamento por mês e altitude](figuras/perfil_vento.png)
 
 ![Série temporal da deriva e a Oscilação Quase-Bienal](figuras/serie_qbo.png)
 
@@ -480,6 +486,11 @@ balão cair em área habitada (>100 hab/km²), a até 5 km de um aeródromo e em
 No ano, {br(ris.get('ano', {}).get('p_area_habitada_pct'))}% dos pousos caem em área habitada,
 {br(ris.get('ano', {}).get('p_ate5km_aerodromo_pct'))}% a até 5 km de um aeródromo e {br(ris.get('ano', {}).get('p_agua_pct'))}% em água.
 Os meses com menor risco e melhor recuperação são **{meses_rec}**. O mapa interativo está em [Mapas](mapas.qmd).
+
+O local de lançamento (Instituto de Física, campus Darcy Ribeiro) fica dentro do Plano Piloto, a cerca de 13 km do
+Aeroporto de Brasília e às margens do Lago Paranoá: por isso a parcela de pousos perto de aeródromos e em área habitada
+não é desprezível, e a escolha do dia pela previsão importa. O sítio é um parâmetro (`SITIOS` em `climatologia.py`):
+a mesma análise roda para qualquer outro ponto de lançamento.
 
 # Deploy
 
@@ -504,7 +515,7 @@ risco, previsao, graficos, site). Detalhes em [Dados e código](dados.qmd).
 
 # Produto final
 
-1. **Previsão diária** de pouso para a UnB/FCTE com regiões de 50/90% calibradas e indicadores de risco ([página](previsao.qmd)).
+1. **Previsão diária** de pouso para lançamentos da UnB (campus Darcy Ribeiro) com regiões de 50/90% calibradas e indicadores de risco ([página](previsao.qmd)).
 2. **Mapas web**: validação nacional, climatologia mensal e hexágonos H3 de risco ([página](mapas.qmd)).
 3. **Base de dados aberta** de voos validados, vento sonda × modelo e risco em H3 (GeoParquet, consultável com DuckDB).
 4. **Pacote Python** reprodutível, com testes e integração contínua.
@@ -640,7 +651,7 @@ def pagina_previsao():
                       f"{br(r.get('p_area_habitada_pct'))}% | {br(r.get('p_ate5km_aerodromo_pct'))}% | {br(r.get('recuperacao_media'), 2)} |")
     tab = "\n".join(linhas)
     return f"""---
-title: "Previsão de pouso — lançamentos da UnB/FCTE Gama"
+title: "Previsão de pouso — lançamentos da UnB (campus Darcy Ribeiro)"
 toc: false
 ---
 
@@ -672,7 +683,7 @@ def gerar_previsao():
         return
     j = json.loads(p.read_text())
     s = j["sitio"]
-    mp = folium.Map(location=[s["lat"], s["lon"]], zoom_start=8, tiles="OpenStreetMap", control_scale=True)
+    mp = folium.Map(location=[s["lat"] + 0.1, s["lon"] + 0.1], zoom_start=10, tiles="OpenStreetMap", control_scale=True)
     cores = ["#1B3A6B", "#E07A1F", "#2E7D5B"]
     for k, prev in enumerate(j["previsoes"]):
         c = cores[k % 3]
@@ -686,7 +697,7 @@ def gerar_previsao():
         for a, b in prev["pousos_amostra"][::3]:
             folium.CircleMarker([b, a], radius=1.5, color=c, fill=True, opacity=0.6).add_to(fg)
         fg.add_to(mp)
-    folium.Marker([s["lat"], s["lon"]], tooltip="Lançamento: UnB/FCTE Gama", icon=folium.Icon(color="darkblue", icon="star")).add_to(mp)
+    folium.Marker([s["lat"], s["lon"]], tooltip="Lançamento: UnB — campus Darcy Ribeiro", icon=folium.Icon(color="darkblue", icon="star")).add_to(mp)
     folium.Circle([-15.8711, -47.9186], radius=5000, color="#B23A3A", fill=True, fill_opacity=0.08, tooltip="SBBR (5 km)").add_to(mp)
     folium.LayerControl(collapsed=False).add_to(mp)
     (REL / "mapas").mkdir(parents=True, exist_ok=True)

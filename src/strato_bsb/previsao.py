@@ -1,4 +1,4 @@
-"""Previsão operacional: onde um balão lançado da FCTE nos próximos dias deve pousar (vento de previsão GFS/NOAA).
+"""Previsão operacional: onde um balão lançado da UnB (campus Darcy Ribeiro) nos próximos dias deve pousar (vento de previsão GFS/NOAA).
 
 Roda todo dia no GitHub Actions (.github/workflows/previsao.yml) e grava results/previsao/ultima.json.
 """
@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 import requests
 
-from .climatologia import BALAO, SITIOS, _amostrar_params
+from .climatologia import BALAO, SITIO_PADRAO, SITIOS, _amostrar_params
 from .dados import GFS_URL, _gfs_um_ciclo
 from .fisica import CampoVento, simular
 from .risco import indicadores_pousos
@@ -59,7 +59,7 @@ def elipse(lats, lons, lat0, lon0, nivel):
     return [[float(lon0 + (mx + p[0]) / kx), float(lat0 + (my + p[1]) / 110.57)] for p in pts]
 
 
-def rodar(n: int = 300, dias: int = 3, sitio: str = "FCTE_Gama"):
+def rodar(n: int = 300, dias: int = 3, sitio: str = SITIO_PADRAO):
     RES.mkdir(parents=True, exist_ok=True)
     s = SITIOS[sitio]
     ciclo = ultimo_ciclo_disponivel()

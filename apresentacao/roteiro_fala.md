@@ -66,10 +66,11 @@ aleatório. Então o caminho certo não é corrigir, é tratar como incerteza �
 
 **Slide 9 — Resultado 4: quando lançar** [4:55–5:35]
 
-Com onze anos de ERA5 simulei 44 mil voos a partir da FCTE. No verão o balão cai a oeste, no inverno a leste, e a distância
-mediana vai de 30 a 67 km conforme o mês. Essa deriva muda de um ano para outro, acompanhando a Oscilação Quase-Bienal da
-estratosfera. Cruzando com o SIG: no ano, 18% dos pousos caem em área habitada e 14% a até 5 km de um aeródromo. Em outubro e
-novembro o balão cai mais perto, mas sobre a área urbana; janeiro, fevereiro e agosto têm o menor risco com boa recuperação.
+Com onze anos de ERA5 simulei 44 mil voos a partir do campus Darcy Ribeiro. No verão o balão cai a oeste, no inverno a leste, e a
+distância mediana vai de 30 a 67 km conforme o mês. Essa deriva muda de um ano para outro, acompanhando a Oscilação Quase-Bienal
+da estratosfera. Cruzando com o SIG: como lançamos de dentro do Plano Piloto, a 13 km do Aeroporto de Brasília, no ano 16% dos
+pousos caem em área habitada e 13% a até 5 km de um aeródromo. Abril e outubro são os piores meses, com o balão caindo mais perto
+e sobre a cidade; maio, julho e agosto têm o menor risco e a melhor recuperação.
 
 **Slide 10 — Produto** [5:35–6:05]
 

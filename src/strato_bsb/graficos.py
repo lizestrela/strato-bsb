@@ -11,8 +11,12 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+from .climatologia import SITIO_PADRAO, SITIOS
+
 RAIZ = Path(__file__).resolve().parents[2]
 FIG = RAIZ / "results" / "figuras"
+SITIO = SITIOS[SITIO_PADRAO]
+PADRAO = SITIO_PADRAO
 SITE_MAPAS = RAIZ / "relatorio" / "mapas"
 AZUL, LARANJA, CINZA, VERDE, VERMELHO = "#1B3A6B", "#E07A1F", "#8A8F98", "#2E7D5B", "#B23A3A"
 MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
@@ -28,11 +32,11 @@ def _km(lat, lon, lat0, lon0):
 def _clim_mais_recente():
     """Climatologia multianual se existir; senão a de 2025."""
     d = RAIZ / "results" / "climatologia"
-    js = sorted(d.glob("climatologia_FCTE_Gama_*_*.json"))
+    js = sorted(d.glob(f"climatologia_{PADRAO}_*_*.json"))
     if js:
         a = js[-1].stem.split("_")[-2:]
-        return json.loads(js[-1].read_text()), pd.read_parquet(d / f"pousos_FCTE_Gama_{a[0]}_{a[1]}.parquet")
-    return (json.loads((d / "climatologia_FCTE_Gama_2025.json").read_text()), pd.read_parquet(d / "pousos_FCTE_Gama_2025.parquet"))
+        return json.loads(js[-1].read_text()), pd.read_parquet(d / f"pousos_{PADRAO}_{a[0]}_{a[1]}.parquet")
+    return (json.loads((d / f"climatologia_{PADRAO}_2025.json").read_text()), pd.read_parquet(d / f"pousos_{PADRAO}_2025.parquet"))
 
 
 def fig_validacao():
@@ -87,7 +91,7 @@ def fig_validacao():
 
 
 def fig_climatologia():
-    j25 = json.loads((RAIZ / "results" / "climatologia" / "climatologia_FCTE_Gama_2025.json").read_text())
+    j25 = json.loads((RAIZ / "results" / "climatologia" / f"climatologia_{PADRAO}_2025.json").read_text())
     j, df = _clim_mais_recente()
     s = j["sitio"]
     anos = j.get("anos", [2025, 2025])
@@ -111,7 +115,7 @@ def fig_climatologia():
     for ax in axs[:, 0]:
         ax.set_ylabel("norte (km)")
     periodo = f"{anos[0]}–{anos[1]}" if anos[0] != anos[1] else f"{anos[0]}"
-    fig.suptitle(f"Onde cai um balão lançado da UnB/FCTE Gama às 9h — ERA5 {periodo}, {j.get('simulacoes_por_dia', 40)} simulações por dia\n"
+    fig.suptitle(f"Onde cai um balão lançado da {SITIO['nome']} às 9h — ERA5 {periodo}, {j.get('simulacoes_por_dia', 40)} simulações por dia\n"
                  "cor: densidade de pousos (escala log)   ·   círculos: 30 e 60 km",
                  fontsize=12, fontweight="bold")
     fig.savefig(FIG / "climatologia_mensal.png")
@@ -144,7 +148,7 @@ def fig_climatologia():
               piv.loc[sel].values, gv.loc[sel].values, scale=250, width=0.003)
     ax.set_xticks(range(1, 13), MESES)
     ax.set_ylabel("altitude (km)")
-    ax.set_title(f"Vento médio sobre a FCTE (ERA5 {periodo}, 12 UTC)\ncor = componente leste-oeste u (m/s); setas = direção para onde sopra")
+    ax.set_title(f"Vento médio sobre o local de lançamento (ERA5 {periodo}, 12 UTC)\ncor = componente leste-oeste u (m/s); setas = direção para onde sopra")
     fig.colorbar(im, ax=ax, label="u (m/s)  ·  vermelho: de oeste  ·  azul: de leste")
     fig.savefig(FIG / "perfil_vento.png")
     plt.close(fig)
@@ -176,11 +180,11 @@ def mapa_interativo():
     folium.Circle([-15.8711, -47.9186], radius=5000, color=VERMELHO, fill=True, fill_opacity=0.08,
                   popup="SBBR: evitar pousos/derivas sobre a área do aeródromo").add_to(fa)
     fa.add_to(mp)
-    folium.Marker([s["lat"], s["lon"]], tooltip="Lançamento: UnB/FCTE Gama",
+    folium.Marker([s["lat"], s["lon"]], tooltip=f"Lançamento: {SITIO['nome']}",
                   icon=folium.Icon(color="darkblue", icon="star")).add_to(mp)
     for r in (30, 60):
         folium.Circle([s["lat"], s["lon"]], radius=r * 1000, color=CINZA, weight=1, fill=False,
-                      tooltip=f"{r} km da FCTE").add_to(mp)
+                      tooltip=f"{r} km do lançamento").add_to(mp)
     folium.LayerControl(collapsed=False).add_to(mp)
     SITE_MAPAS.mkdir(parents=True, exist_ok=True)
     mp.save(SITE_MAPAS / "mapa.html")
@@ -221,7 +225,7 @@ def fig_previsao():
             ex, ey = _km(e[:, 1], e[:, 0], s["lat"], s["lon"])
             ax.plot(ex, ey, color=c, ls=ls, lw=1.6)
         ax.plot([], [], color=c, lw=2, label=f"{t:%d/%m} 9h: ~{prev['distancia_mediana_km']:.0f} km")
-    ax.scatter([0], [0], marker="*", s=160, color="k", zorder=5, label="UnB/FCTE Gama")
+    ax.scatter([0], [0], marker="*", s=160, color="k", zorder=5, label=SITIO["nome"])
     ax.set_aspect("equal")
     ax.grid(alpha=0.25)
     ax.set_xlabel("leste (km)")
@@ -369,7 +373,7 @@ def fig_serie_qbo():
     ax = axs[0]
     ax.plot(s["data"], s["dist_mediana_km"], color=AZUL, lw=1.2)
     ax.set_ylabel("distância mediana\nde pouso (km)")
-    ax.set_title("Série temporal da deriva (FCTE, ERA5 12 UTC, Monte Carlo diário)")
+    ax.set_title(f"Série temporal da deriva ({SITIO['curto']}, ERA5 12 UTC, Monte Carlo diário)")
     ax.grid(alpha=0.25)
     ax = axs[1]
     ax.bar(s["data"], s["anom_leste_km"], width=25, color=np.where(s["anom_leste_km"] > 0, VERMELHO, AZUL), alpha=0.8)
@@ -378,7 +382,7 @@ def fig_serie_qbo():
     ax2.plot(s["data"], s["qbo_u30"], color="k", lw=1.1)
     ax2.set_ylabel("QBO: vento em 30 hPa (m/s)")
     ax2.spines["right"].set_visible(True)
-    j = sorted((RAIZ / "results" / "climatologia").glob("climatologia_FCTE_Gama_*_*.json"))
+    j = sorted((RAIZ / "results" / "climatologia").glob(f"climatologia_{PADRAO}_*_*.json"))
     r = json.loads(j[-1].read_text()).get("correlacao_anomalia_leste_qbo30") if j else None
     ax.set_title(f"Anomalia (barras) × Oscilação Quase-Bienal (linha)   ·   correlação r = {br(r) if r is not None else '—'}")
     ax.grid(alpha=0.25)
@@ -403,7 +407,7 @@ def fig_risco():
     ax2.set_ylabel("índice de recuperação (0–1)", color=VERDE)
     ax2.spines["right"].set_visible(True)
     rec = ", ".join(MESES[m - 1] for m in j.get("meses_recomendados", []))
-    ax.set_title(f"Risco e recuperação por mês de lançamento (FCTE)  ·  melhores meses: {rec}")
+    ax.set_title(f"Risco e recuperação por mês de lançamento ({SITIO['curto']})  ·  melhores meses: {rec}")
     h1, l1 = ax.get_legend_handles_labels()
     h2, l2 = ax2.get_legend_handles_labels()
     ax.legend(h1 + h2, l1 + l2, frameon=False, fontsize=8, loc="upper left", ncol=2)
@@ -422,7 +426,7 @@ def mapa_risco_h3():
     g = g[g["p_ano"] > 0].copy()
     g["p_pct"] = g["p_ano"] * 100
     g["geometry"] = g.geometry.set_precision(1e-4)  # ~10 m: suficiente para hexágonos de ~2,6 km e deixa o HTML leve
-    s = {"lat": -15.989, "lon": -48.044}
+    s = SITIO
     mp = folium.Map(location=[s["lat"], s["lon"]], zoom_start=8, tiles="OpenStreetMap",
                     control_scale=True)
     camadas = [("p_pct", "Probabilidade de pouso (% por hexágono, ano todo)", "YlGnBu", True),
@@ -449,7 +453,7 @@ def mapa_risco_h3():
         folium.Circle([a["latitude_deg"], a["longitude_deg"]], radius=5000, color=VERMELHO, weight=1, fill=False,
                       tooltip=f"{a['ident']} — {a['name']}").add_to(fa)
     fa.add_to(mp)
-    folium.Marker([s["lat"], s["lon"]], tooltip="Lançamento: UnB/FCTE Gama", icon=folium.Icon(color="darkblue", icon="star")).add_to(mp)
+    folium.Marker([s["lat"], s["lon"]], tooltip=f"Lançamento: {SITIO['nome']}", icon=folium.Icon(color="darkblue", icon="star")).add_to(mp)
     folium.LayerControl(collapsed=False).add_to(mp)
     SITE_MAPAS.mkdir(parents=True, exist_ok=True)
     mp.save(SITE_MAPAS / "mapa_risco_h3.html")

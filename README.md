@@ -22,7 +22,7 @@ Engenharia Aeroespacial, UnB · Distrito Espacial (LASE/UnB + AEB).
 | Com dias de antecedência? | 8,0 km (1 dia) → 18,1 km (5 dias) | `results/validacao/antecedencia.json` |
 | A incerteza é honesta? | σ = 1–1,5 m/s faz 50%/90% dos voos caírem nas regiões de 50%/90% | idem |
 | O ML corrige o vento? | pouco (RMSE 5,76 → 5,65 m/s no GFS 48 h): o erro restante é aleatório → tratado como incerteza | `results/ml/*/metricas.json` |
-| Quando lançar da FCTE? | 44 mil voos simulados (ERA5 2015–2025): oeste no verão, leste no inverno; jan, fev e ago com menor risco | `results/climatologia/`, `results/risco/indicadores.json` |
+| Quando lançar do campus Darcy Ribeiro? | 44 mil voos simulados (ERA5 2015–2025): oeste no verão, leste no inverno; maio, julho e agosto com menor risco | `results/climatologia/`, `results/risco/indicadores.json` |
 
 ## Como funciona
 
@@ -42,7 +42,7 @@ GFS / ERA5    ───┘       + Monte Carlo     ├─ climatologia 2015–20
 | `validacao.py` | hindcast de Brasília (4 métodos) e erro × antecedência (previsões GFS de 24 a 120 h) |
 | `validacao_brasil.py` | hindcast nacional, vento da sonda × GFS por camada, calibração da cobertura do Monte Carlo |
 | `ml.py` | correção do vento (Ridge, Random Forest, Gradient Boosting, MLP) com validação cruzada temporal |
-| `climatologia.py` | Monte Carlo diário 2015–2025 a partir da FCTE, série temporal e índice QBO |
+| `climatologia.py` | Monte Carlo diário 2015–2025 a partir do campus Darcy Ribeiro (sítio configurável em `SITIOS`), série temporal e índice QBO |
 | `risco.py` | ESA WorldCover + Copernicus DEM (COG), população Kontur, aeródromos → hexágonos H3, GeoParquet, DuckDB |
 | `previsao.py` | previsão dos próximos 3 dias com σ por antecedência e indicadores de risco |
 | `graficos.py`, `site.py` | figuras, mapas folium e páginas Quarto (`relatorio/`) |

@@ -17,8 +17,13 @@ GEOD = Geod(ellps="WGS84")
 
 # Sítio e balão (hipóteses documentadas; ajustar com os dados reais do LASE/Distrito Espacial)
 SITIOS = {
-    "FCTE_Gama": {"lat": -15.989, "lon": -48.044, "h0": 1100.0, "nome": "UnB/FCTE Gama"},
+    # Instituto de Física, campus Darcy Ribeiro (Asa Norte) — local de lançamento do Distrito Espacial.
+    # h0 = altitude do terreno no Copernicus DEM GLO-30.
+    "UnB_Darcy": {"lat": -15.7638, "lon": -47.8695, "h0": 1030.0, "nome": "UnB — campus Darcy Ribeiro",
+                  "curto": "UnB Darcy Ribeiro"},
+    "FCTE_Gama": {"lat": -15.989, "lon": -48.044, "h0": 1100.0, "nome": "UnB/FCTE Gama", "curto": "FCTE Gama"},
 }
+SITIO_PADRAO = "UnB_Darcy"
 BALAO = {"subida_media": 5.0, "subida_dp": 0.7, "estouro_medio": 28000.0, "estouro_dp": 2500.0,
          "w0_medio": 5.5, "w0_dp": 0.8, "ruido_vento_ms": 1.0, "h_solo": 1050.0}
 # ruido_vento_ms = 1,0 m/s: valor que calibra as regiões de 50%/90% com vento de ANÁLISE (validação nacional, 105 voos).
@@ -56,7 +61,7 @@ def _stats(lat0, lon0, lats, lons):
     }
 
 
-def rodar(ano: int = 2025, n_por_dia: int = 40, sitio: str = "FCTE_Gama", semente: int = 42):
+def rodar(ano: int = 2025, n_por_dia: int = 40, sitio: str = SITIO_PADRAO, semente: int = 42, dt: float = 20.0):
     RES.mkdir(parents=True, exist_ok=True)
     s = SITIOS[sitio]
     rng = np.random.default_rng(semente)
@@ -65,7 +70,7 @@ def rodar(ano: int = 2025, n_por_dia: int = 40, sitio: str = "FCTE_Gama", sement
         campo = campo_era5(dia)
         sub, est, w0 = _amostrar_params(n_por_dia, rng)
         r = simular(campo, np.full(n_por_dia, s["lat"]), s["lon"], s["h0"], sub, est, w0,
-                    h_solo=BALAO["h_solo"], ruido_vento=BALAO["ruido_vento_ms"], rng=rng)
+                    h_solo=BALAO["h_solo"], ruido_vento=BALAO["ruido_vento_ms"], rng=rng, dt=dt)
         pousos.append(pd.DataFrame({"data": str(dia), "mes": dia.month, "lat": r["lat"], "lon": r["lon"],
                                     "duracao_min": r["duracao_s"] / 60}))
     df = pd.concat(pousos, ignore_index=True)
@@ -81,7 +86,7 @@ def rodar(ano: int = 2025, n_por_dia: int = 40, sitio: str = "FCTE_Gama", sement
         n = len(m)
         sub, est, w0 = _amostrar_params(n, rng)
         rm = simular(cm, np.full(n, s["lat"]), s["lon"], s["h0"], sub, est, w0,
-                     h_solo=BALAO["h_solo"], ruido_vento=BALAO["ruido_vento_ms"], rng=rng)
+                     h_solo=BALAO["h_solo"], ruido_vento=BALAO["ruido_vento_ms"], rng=rng, dt=dt)
         estat_m[MESES[mes - 1]] = _stats(s["lat"], s["lon"], rm["lat"], rm["lon"])
         pd.DataFrame({"mes": mes, "lat": rm["lat"], "lon": rm["lon"]}).to_parquet(RES / f"pousos_media_mensal_{mes:02d}.parquet")
     saida = {"sitio": s, "balao": BALAO, "ano_era5": ano, "simulacoes_por_dia": n_por_dia,
@@ -90,7 +95,7 @@ def rodar(ano: int = 2025, n_por_dia: int = 40, sitio: str = "FCTE_Gama", sement
     return df, saida
 
 
-def rodar_multianual(anos=range(2015, 2026), n_por_dia: int = 20, sitio: str = "FCTE_Gama", semente: int = 7,
+def rodar_multianual(anos=range(2015, 2026), n_por_dia: int = 20, sitio: str = SITIO_PADRAO, semente: int = 7,
                      cada_n_dias: int = 2, dt: float = 20.0):
     """Climatologia de vários anos (ERA5 12 UTC): estatística mensal robusta + série temporal da deriva.
 
@@ -160,7 +165,7 @@ def indice_qbo() -> pd.DataFrame:
     return pd.DataFrame(regs, columns=["ano", "mes", "qbo_u30"])
 
 
-def perfil_vento_mensal(ano: int | list = 2025, lat: float = -15.989, lon: float = -48.044):
+def perfil_vento_mensal(ano: int | list = 2025, lat: float = SITIOS[SITIO_PADRAO]["lat"], lon: float = SITIOS[SITIO_PADRAO]["lon"]):
     """Vento médio (u, v) por mês e altitude no sítio, para a figura mês × altitude."""
     linhas = []
     anos = [ano] if isinstance(ano, int) else list(ano)
@@ -189,4 +194,3 @@ if __name__ == "__main__":
     for mes, e in s["vento_diario"].items():
         em = s["vento_medio_mensal"][mes]
         print(mes, e["distancia_mediana_km"], e["direcao_media_graus"], "R90 diario", e["raio_dispersao_r90_km"], "R90 mensal", em["raio_dispersao_r90_km"])
-    perfil_vento_mensal()
