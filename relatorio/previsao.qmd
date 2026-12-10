@@ -3,14 +3,14 @@ title: "Previsão de pouso — lançamentos da UnB (campus Darcy Ribeiro)"
 toc: false
 ---
 
-**Ciclo GFS:** 2026-12-08 18:00 UTC · **gerado em:** 08/12/2026 21:56 UTC ·
+**Ciclo GFS:** 2026-12-09 18:00 UTC · **gerado em:** 10/12/2026 00:54 UTC ·
 300 simulações por lançamento · atualizado todo dia às 07h13 (Brasília) pelo GitHub Actions.
 
 | Lançamento | Antecedência | Distância mediana | Rumo do pouso | σ calibrado | Área habitada | ≤ 5 km de aeródromo | Recuperação |
 |---|---|---|---|---|---|---|---|
-| 09/12 às 09h | 18 h | 16 km | 324° | 1,0 m/s | 35,3% | 7,7% | 0,49 |
-| 10/12 às 09h | 42 h | 26 km | 283° | 1,4 m/s | 34,3% | 4,0% | 0,55 |
-| 11/12 às 09h | 66 h | 26 km | 274° | 1,5 m/s | 38,0% | 3,3% | 0,54 |
+| 10/12 às 09h | 18 h | 22 km | 268° | 1,0 m/s | 43,0% | 5,3% | 0,52 |
+| 11/12 às 09h | 42 h | 25 km | 276° | 1,4 m/s | 36,7% | 6,7% | 0,52 |
+| 12/12 às 09h | 66 h | 27 km | 291° | 1,5 m/s | 28,3% | 3,0% | 0,55 |
 
 <iframe class="mapa" src="mapas/previsao_mapa.html"></iframe>
 
