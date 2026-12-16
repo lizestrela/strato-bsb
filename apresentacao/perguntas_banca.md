@@ -46,7 +46,7 @@ Cada simulação recebe um erro de vento sorteado com desvio σ. Para cada voo r
 de análise isso acontece com σ ≈ 1 a 1,5 m/s; com previsão de 5 dias, σ ≈ 2 m/s.
 
 **Por que cortar o vento em 50 hPa piora?**
-Porque o balão passa ~40% do tempo acima de 20 km, onde o vento muda de direção (ventos de leste no verão). Em Brasília o erro sobe
+Porque o balão passa ~15–20% do tempo acima de 20 km, mas é ali que o vento muda de direção (ventos de leste no verão). Em Brasília o erro sobe
 de 6,2 para 9,4 km sem a estratosfera.
 
 **E o vento médio mensal que o professor sugeriu?**
